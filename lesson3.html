@@ -170,13 +170,13 @@
   <header class="top">
     <span class="eyebrow">AI 에이전트 과정 · Agent1</span>
     <h1>3회차 — 지저분한 데이터로 실무 분석</h1>
-    <p class="sub">제각각인 표기를 정리하고, 추세·이상치·상관관계를 읽고, 파레토 분석으로 "어디에 집중할지" 답을 뽑아내기</p>
+    <p class="sub">제각각인 표기를 정리하고, 매출 흐름과 튀는 날을 읽고, 파레토 분석으로 "어디에 집중할지" 답을 뽑아내기</p>
   </header>
 
   <nav class="jump" aria-label="섹션 이동">
     <a href="#p1">데이터 정제</a>
     <a href="#lab1">실습 1~4</a>
-    <a href="#p2">추세·이상치·상관관계</a>
+    <a href="#p2">매출 흐름·튀는 날</a>
     <a href="#lab5">실습 5~8</a>
     <a href="#p3">파레토·ABC·검수</a>
     <a href="#lab9">실습 9~14</a>
@@ -392,7 +392,7 @@
   <!-- 2교시 -->
   <section class="period" id="p2">
     <div class="period-head">
-      <h2>추세·이동평균 / 이상치·상관관계</h2>
+      <h2>매출 흐름과 튀는 날 — AI 분석 결과 검수하기</h2>
     </div>
 
     <div class="block">
@@ -400,7 +400,7 @@
       <p>원래는 데이터 분석가가 엑셀 수식과 통계로 하던 일입니다. 목표는 여러분을 분석가로 만드는 게 아니라, <b>"이런 분석이 있다"를 알고 정확한 이름으로 시키는 것</b>. 이름을 알면 시킬 수 있고, 결과도 검수할 수 있습니다. 오늘은 세 가지를 씁니다.</p>
       <div class="cards">
         <div class="card"><div class="k">추세 · 이동평균</div><div class="v">매출이 정말 오르나</div></div>
-        <div class="card"><div class="k">이상치 · 상관관계</div><div class="v">튀는 날은 왜 튀었나, 같이 움직이는 건 뭔가</div></div>
+        <div class="card"><div class="k">이상치 · 상관관계</div><div class="v">튀는 날은 왜 튀었나, 같이 움직이면 원인일까</div></div>
         <div class="card"><div class="k">파레토 · ABC</div><div class="v">무엇에 집중할까 (3교시)</div></div>
       </div>
     </div>
@@ -408,10 +408,10 @@
     <div class="block">
       <h3>추세 분석 &amp; 이동평균 — 매출이 정말 오르고 있나?</h3>
       <ul class="plain">
-        <li><b>개념</b>: 일별 매출은 요일·이벤트로 들쭉날쭉합니다. <b>7일 이동평균</b>은 '최근 7일 평균'을 매일 갱신해 요일 효과를 지웁니다. 여기에 <b>MoM</b>(전월 대비), <b>YoY</b>(전년 대비) 증감률을 얹으면 성장 속도가 보입니다.</li>
+        <li><b>개념</b>: 일별 매출은 요일·이벤트로 들쭉날쭉합니다. <b>7일 이동평균</b>은 '최근 7일 평균'을 매일 갱신해 요일 효과를 지웁니다. 여기에 <b>전월 대비 증감률(%)</b>을 얹으면 성장 속도가 보입니다.</li>
         <li><b>전통 방식</b>: 엑셀에 AVERAGE 수식 90개, 피벗으로 월별 묶기, 증감률 수식 손으로.</li>
       </ul>
-      <div class="prompt"><div class="pt">AI에게<button class="copy" type="button">복사</button></div><pre>일별 매출에 7일 이동평균을 붙이고, 성장하는 추세인지 둔화인지 한 문단으로 판단해줘. 월별로 묶어 MoM 증감률도.</pre></div>
+      <div class="prompt"><div class="pt">AI에게<button class="copy" type="button">복사</button></div><pre>일별 매출에 7일 이동평균을 붙이고, 성장하는 추세인지 둔화인지 한 문단으로 판단해줘. 월별로 묶어 전월 대비 증감률도.</pre></div>
     </div>
 
     <div class="block">
@@ -432,10 +432,6 @@
         <tr><td><b>전환율</b> (CVR)</td><td>방문 대비 구매 비율</td><td>"방문 대비 주문 전환율(%) 계산"</td></tr>
         <tr><td><b>객단가</b> (AOV)</td><td>주문 1건당 평균 결제액</td><td>"AOV = 매출 ÷ 주문수 로 계산"</td></tr>
         <tr><td><b>ROAS</b></td><td>광고비 1원당 매출</td><td>"ROAS = 매출 ÷ 광고비"</td></tr>
-        <tr><td><b>MoM</b></td><td>전월 대비 증감률</td><td>"월별 매출과 전월 대비 증감률(%)"</td></tr>
-        <tr><td><b>ARPU</b></td><td>고객 1인당 평균 매출</td><td>"총매출 ÷ 고객수"</td></tr>
-        <tr><td><b>환불률</b></td><td>주문 대비 환불 비율</td><td>"환불건 ÷ 주문수(%)"</td></tr>
-        <tr><td><b>상관계수</b></td><td>두 숫자가 같이 움직이는 정도 (−1~1)</td><td>"세션수와 매출의 상관계수"</td></tr>
       </table></div>
     </div>
 
@@ -462,11 +458,11 @@
       <div class="lab-head"><span class="lab-no">실습 6</span><h3>추세·이동평균</h3></div>
       <div class="lab-body">
         <div class="prompt"><div class="pt">① 이동평균<button class="copy" type="button">복사</button></div><pre>일별지표로 일별 매출에 7일 이동평균을 붙여줘. 결측일은 계산에서 제외하고, 제외했다는 걸 표시해. 88일간 성장 추세인지 둔화인지 한 문단으로 판단해줘.</pre></div>
-        <div class="prompt"><div class="pt">② 이어서<button class="copy" type="button">복사</button></div><pre>월별로 묶어 매출·주문수와 MoM 증감률(%)을 표로.</pre></div>
+        <div class="prompt"><div class="pt">② 이어서<button class="copy" type="button">복사</button></div><pre>월별로 묶어 매출·주문수와 전월 대비 증감률(%)을 표로.</pre></div>
         <ul class="check"><li>이동평균 계산에서 결측일을 뺐다고 표시했는지</li><li>월별 합계가 아래 정답과 맞는지</li></ul>
         <details class="faq"><summary>정답 보기 (결측 제외, 88일 기준)</summary><div>
           <div class="table-wrap"><table>
-            <tr><th>월</th><th>매출</th><th>주문수</th><th>MoM</th></tr>
+            <tr><th>월</th><th>매출</th><th>주문수</th><th>전월 대비</th></tr>
             <tr><td>2024-04</td><td class="num">29,293,291원</td><td class="num">1,271건</td><td class="num">—</td></tr>
             <tr><td>2024-05</td><td class="num">31,811,341원</td><td class="num">1,374건</td><td class="num"><b>+8.6%</b></td></tr>
             <tr><td>2024-06</td><td class="num">34,816,757원</td><td class="num">1,530건</td><td class="num"><b>+9.4%</b></td></tr>
@@ -497,7 +493,7 @@
     </div>
 
     <div class="lab" id="lab8">
-      <div class="lab-head"><span class="lab-no">실습 8</span><h3>채널 성과와 상관관계 — 진짜 판단이 필요한 곳</h3></div>
+      <div class="lab-head"><span class="lab-no">실습 8</span><h3>채널 성과 읽기 — 진짜 판단이 필요한 곳</h3></div>
       <div class="lab-body">
         <p>이번엔 '채널별일별' 시트를 씁니다.</p>
         <div class="prompt"><div class="pt">① 채널 집계<button class="copy" type="button">복사</button></div><pre>채널별일별 시트로 채널별 총 세션·주문·매출·광고비를 집계하고, 전환율(주문÷세션)·객단가(매출÷주문)·ROAS(매출÷광고비)를 표로 만들어줘. 광고비가 0인 채널은 ROAS를 계산하지 말고 '해당없음'으로.</pre></div>
@@ -512,13 +508,8 @@
           </table></div>
           <p class="muted">객단가는 원 단위 반올림. 채널별일별 시트에는 결측일 2일이 아예 없어(88일치) 일별지표 합계와 같은 95,921,389원이 됩니다.</p>
         </div></details>
-        <div class="prompt"><div class="pt">② 상관관계<button class="copy" type="button">복사</button></div><pre>채널별로 일별 세션수와 매출의 상관계수를 구해줘. 숫자가 무슨 뜻인지 한 줄씩 풀어서 설명하고, 상관이 높다고 해서 원인이라고 말할 수 있는지도 짚어줘.</pre></div>
-        <details class="faq"><summary>상관계수 보기</summary><div>
-          <p>인스타그램 <b>0.83</b> · 네이버검색 <b>0.80</b> · 유튜브 <b>0.99</b> · 직접/재방문 <b>0.89</b> (일별 세션수 ↔ 매출, 88일)</p>
-          <p>전부 높게 나옵니다. 방문이 많은 날 매출도 많은 건 당연하니까요. <b>"상관이 높다 = 이 채널이 매출을 만든다"가 아닙니다.</b> 상관계수는 "같이 움직인다"까지만 말해줍니다. 극단값 하나가 숫자를 끌어올리는지도 확인하세요 — "6/20을 빼고 다시 계산해줘." 유튜브는 6/20을 빼도 0.96이라, 이 경우엔 라이브 하루 때문이 아닙니다.</p>
-        </div></details>
-        <div class="prompt"><div class="pt">③ 이어서<button class="copy" type="button">복사</button></div><pre>이 표를 보고 광고 예산을 어떻게 조정할지 제안해줘. 단, 상관은 상관이라 표현하고 인과로 단정하지 마.</pre></div>
-        <div class="prompt"><div class="pt">④ 함정 찾기<button class="copy" type="button">복사</button></div><pre>이 표만 보고 판단할 때 놓칠 수 있는 함정을 3가지 짚어줘.</pre></div>
+        <div class="prompt"><div class="pt">② 이어서<button class="copy" type="button">복사</button></div><pre>이 표를 보고 광고 예산을 어떻게 조정할지 제안해줘. 단, 상관은 상관이라 표현하고 인과로 단정하지 마.</pre></div>
+        <div class="prompt"><div class="pt">③ 함정 찾기<button class="copy" type="button">복사</button></div><pre>이 표만 보고 판단할 때 놓칠 수 있는 함정을 3가지 짚어줘.</pre></div>
         <details class="faq"><summary>함정 3가지 보기</summary><div>
           <ol class="plain">
             <li><b>"유튜브 ROAS 3.10 꼴찌니 끄자"</b> — 성급합니다. 6/20 라이브 날의 1위 유입 채널이 유튜브였어요. 평균이 이벤트 하나에 끌려다니는지부터 확인해야 합니다 — "6월 20일을 빼고 채널별 ROAS를 다시 계산해줘." 이 데이터는 빼도 <b>3.11로 거의 그대로</b>라, 이벤트 탓이 아니라 원래 효율이 낮은 편입니다. 확인한 다음에 판단하는 것이 핵심입니다.</li>
@@ -691,7 +682,7 @@
             <tr><td class="num">2</td><td>90일 총 매출</td><td><b>95,921,389원</b></td><td></td></tr>
             <tr><td class="num">3</td><td>90일 총 주문</td><td><b>4,175건</b></td><td></td></tr>
             <tr><td class="num">4</td><td>하루 평균 매출</td><td><b>약 1,090,016원</b> (÷88)</td><td>결측일을 0으로 채워 ÷90</td></tr>
-            <tr><td class="num">5</td><td>6월 MoM (월 합계 / 하루 평균)</td><td><b>+9.4% / +17.3%</b></td><td>월별 일수 차이를 안 봄</td></tr>
+            <tr><td class="num">5</td><td>6월 전월 대비 증감률 (월 합계 / 하루 평균)</td><td><b>+9.4% / +17.3%</b></td><td>월별 일수 차이를 안 봄</td></tr>
             <tr><td class="num">6</td><td>최고 매출일</td><td><b>6/20 · 3,537,499원</b></td><td></td></tr>
             <tr><td class="num">7</td><td>최저 매출일</td><td><b>5/18 · 75,050원</b> (결제 장애)</td><td>결측일을 최저로 착각</td></tr>
             <tr><td class="num">8</td><td>네이버검색 ROAS</td><td><b>10.02</b> (최고)</td><td></td></tr>
@@ -792,7 +783,7 @@
       <div class="table-wrap"><table>
         <tr><th>직무</th><th>내가 가진 데이터</th><th>기법</th><th>시킬 말</th></tr>
         <tr><td><b>영업</b></td><td>월별 거래처·수주 엑셀</td><td>파레토·ABC</td><td>"거래처별 매출 파레토로 누적 80%를 만드는 핵심 거래처를 뽑고, A/B/C로 나눠줘."</td></tr>
-        <tr><td><b>마케팅</b></td><td>채널별 광고비·유입·전환</td><td>전환율·ROAS·상관</td><td>"채널별 광고비 대비 주문 전환율과 ROAS를 표로. 효율 낮은 채널을 짚되, 인과로 단정하지 마."</td></tr>
+        <tr><td><b>마케팅</b></td><td>채널별 광고비·유입·전환</td><td>전환율·ROAS</td><td>"채널별 광고비 대비 주문 전환율과 ROAS를 표로. 효율 낮은 채널을 짚되, 인과로 단정하지 마."</td></tr>
         <tr><td><b>CS/운영</b></td><td>VOC·문의·환불 로그</td><td>집계·이상치</td><td>"문의를 유형별로 분류·집계하고, 특정 주에 급증한 유형(이상치)을 찾아줘."</td></tr>
         <tr><td><b>인사(HR)</b></td><td>채용·근태·퇴사 데이터</td><td>추세·이상치</td><td>"월별 초과근무 시간 추세에 3개월 이동평균을 붙이고, 유난히 튄 달과 부서를 표시해줘."</td></tr>
         <tr><td><b>재무/회계</b></td><td>월 마감·비용 원장</td><td>추세·이상치</td><td>"계정별 월 비용 추세와 전월 대비 증감(%). 비정상적으로 튄 항목을 표시."</td></tr>
