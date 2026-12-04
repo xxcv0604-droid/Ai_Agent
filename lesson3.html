@@ -179,7 +179,7 @@
     <a href="#p2">매출 흐름·튀는 날</a>
     <a href="#lab5">실습 5~8</a>
     <a href="#p3">파레토·ABC·검수</a>
-    <a href="#lab9">실습 9~14</a>
+    <a href="#lab9">실습 9~13</a>
     <a href="#share">Sheets 공유</a>
     <a href="#work">내 업무에</a>
     <a href="#solo">개인 실습</a>
@@ -213,7 +213,7 @@
         <div class="flow-arrow">→</div>
         <div class="flow-step"><div class="flow-num">③</div><div class="flow-t">분석·집계</div><div class="flow-d">"고객별 총 구매액, 상품별 판매량을 표로 만들어줘"</div></div>
         <div class="flow-arrow">→</div>
-        <div class="flow-step"><div class="flow-num">④</div><div class="flow-t">시각화·요약</div><div class="flow-d">"매출 추이를 설명하고, 차트로 그려줘"</div></div>
+        <div class="flow-step"><div class="flow-num">④</div><div class="flow-t">요약</div><div class="flow-d">"매출 추이를 설명하고, 한 문단으로 요약해줘"</div></div>
       </div>
       <p class="muted">①을 빼먹지 마세요. 정리 전에 <b>"뭐가 문제인지" 먼저 묻는 것</b>이 좋은 결과의 핵심입니다. 그리고 정제 → 분석은 한 세트입니다. 지저분한 데이터로는 분석해도 답이 틀립니다 (<i>Garbage in, garbage out</i>). 오늘은 1교시에 ①②, 2·3교시에 ③④를 합니다.</p>
     </div>
@@ -322,8 +322,7 @@
     <div class="lab" id="lab2">
       <div class="lab-head"><span class="lab-no">실습 2</span><h3>규칙 주고 정제 — 규칙은 파일 안에 있습니다</h3></div>
       <div class="lab-body">
-        <div class="linklist"><a href="files/lesson3/messy_orders.xlsx" download>messy_orders.xlsx ⬇</a></div>
-        <p>실습 1에 이어 같은 대화에서 진행합니다. 많은 사람이 여기서 규칙을 직접 지어냅니다. 하지만 이 파일엔 <code>입력규칙_안내</code> 시트가 있어요. 실무에서도 대개 어딘가에 있습니다.</p>
+        <p>실습 1에서 올린 messy_orders.xlsx로, 같은 대화에서 이어서 진행합니다. 많은 사람이 여기서 규칙을 직접 지어냅니다. 하지만 이 파일엔 <code>입력규칙_안내</code> 시트가 있어요. 실무에서도 대개 어딘가에 있습니다.</p>
         <div class="prompt"><div class="pt">① 정제<button class="copy" type="button">복사</button></div><pre>입력규칙_안내 시트를 먼저 읽고, 그 규칙대로 주문데이터_원본을 정리해줘. 상품명은 상품마스터 시트의 '정식 상품명'으로 통일해. 판단이 애매한 행은 고치지 말고 [확인필요]로 표시하고, 왜 애매한지 한 줄로 적어줘.</pre></div>
         <div class="prompt"><div class="pt">② 이어서<button class="copy" type="button">복사</button></div><pre>네가 [확인필요]로 남긴 행만 따로 모아 보여줘. 각 행마다 내가 뭘 결정해줘야 하는지도.</pre></div>
         <ul class="check"><li>'₩45000', '5.7만'처럼 기호·단위가 섞인 금액을 숫자로 제대로 바꿨는지</li><li>결제수단이 카드/계좌이체/네이버페이 3종으로 정리됐는지</li><li>수량이 빈 ORD-0601-03을 임의로 채우지 않고 [확인필요]로 남겼는지</li></ul>
@@ -350,7 +349,7 @@
       <div class="lab-head"><span class="lab-no">실습 3</span><h3>고객 명단 중복 정리 — 합치지 마세요</h3></div>
       <div class="lab-body">
         <div class="linklist"><a href="files/lesson3/customer_list_messy.xlsx" download>customer_list_messy.xlsx ⬇</a></div>
-        <p>새 대화에서 이 파일을 올립니다. 시트는 3개 — 실제 고객명단(고객명단), 가입경로 표기 기준(가입경로_표기표), 작업 전 꼭 읽을 안내(취급주의).</p>
+        <p>실습 1~2와 같은 대화에서 이 파일도 올립니다(주문 파일과는 별개의 파일입니다). 시트는 3개 — 실제 고객명단(고객명단), 가입경로 표기 기준(가입경로_표기표), 작업 전 꼭 읽을 안내(취급주의).</p>
         <div class="prompt"><div class="pt">① 중복 판정<button class="copy" type="button">복사</button></div><pre>'취급주의' 시트를 먼저 읽고, 결과에는 이름·연락처·이메일을 그대로 옮기지 말고 고객ID로만 적어줘. 같은 고객으로 의심되는 항목을 묶어서 보여줘. (이름 띄어쓰기·전화번호 형식·이메일 대소문자 차이를 고려) 단, 확실하지 않으면 합치지 말고 '의심' 표시와 근거만 적어줘.</pre></div>
         <ul class="check"><li>결과물에 실제 이름·전화번호·이메일이 그대로 노출되지 않았는지</li><li>C0001(김민정)과 C0002(김 민정)처럼 띄어쓰기·연락처 형식만 다른 중복을 잡아냈는지</li><li>아무것도 실제로 합치지 않았는지</li></ul>
         <details class="faq"><summary>정답 — 동일인 유력 4쌍, 절대 합치면 안 되는 것 2쌍</summary><div>
@@ -380,10 +379,10 @@
     <div class="lab" id="lab4">
       <div class="lab-head"><span class="lab-no">실습 4</span><h3>정제 규칙을 재사용 자산으로</h3></div>
       <div class="lab-body">
-        <p>실습 2·3에서 적용한 규칙을 다음 달에도 쓸 수 있게 묶습니다. 실습 3 대화에서 이어서 하되, 실습 2에서 나온 규칙도 같이 넣어달라고 하세요.</p>
+        <p>실습 2·3에서 적용한 규칙을 다음 달에도 쓸 수 있게 묶습니다. 실습 1부터 이어온 같은 대화에서 진행하면, 주문 정제와 고객 명단 정리 규칙이 모두 들어갑니다.</p>
         <div class="prompt"><div class="pt">규칙 정리<button class="copy" type="button">복사</button></div><pre>방금 주문 데이터와 고객 명단을 정리하며 적용한 규칙을 '월간 데이터 정제 규칙'이라는 제목의 목록으로 정리해줘. 다음 달에 새 파일이 와도 그대로 쓸 수 있게, 파일명이 아니라 규칙만 적어줘. 사람이 결정해야 하는 경우(합칠지 말지, 수신동의가 서로 다를 때 등)는 따로 묶어줘.</pre></div>
         <ul class="check"><li>특정 파일명·주문번호 없이 규칙만 남았는지</li><li>"합치지 말고 표시", "빈칸은 채우지 않음" 같은 <b>하지 말 것</b>이 들어 있는지</li></ul>
-        <div class="callout action"><div class="k">마무리</div>나온 규칙을 <b>그린컵 Project의 지시문</b>에 붙여넣으세요. 다음 달엔 "우리 정제 규칙대로 이 파일 정리해줘" 한 줄이면 끝납니다.</div>
+        <div class="callout action"><div class="k">마무리</div>이렇게 정리한 규칙은 <b>데이터 분석용 Project를 새로 만들어 지시문에 넣어두고</b> 쓸 수도 있습니다. 데이터 정리는 문서 작성과 기준이 다른 일이라 Project를 따로 두는 게 맞고, 그러면 다음 달엔 그 Project에서 새 대화를 열고 파일만 올린 뒤 "우리 정제 규칙대로 이 파일 정리해줘" 한 줄이면 끝납니다.</div>
       </div>
     </div>
 
@@ -438,7 +437,7 @@
     <div class="block">
       <h4>준비물 — 분석용 파일 ①</h4>
       <div class="linklist"><a href="files/lesson3/sales_90days.xlsx" download>sales_90days.xlsx ⬇</a></div>
-      <div class="callout"><div class="k">2024-04-01 ~ 06-29 (90일) · 시트 4개</div><b>일별지표 / 채널별일별 / 이벤트로그 / 지표정의</b> — 실습 5~8은 이 파일 하나로, 같은 대화에서 이어서 진행합니다. 지표정의를 먼저 읽어두면 세션수·매출 같은 용어를 헷갈리지 않습니다.</div>
+      <div class="callout"><div class="k">2026-09-01 ~ 11-29 (90일) · 시트 4개</div><b>일별지표 / 채널별일별 / 이벤트로그 / 지표정의</b> — 실습 5~8은 이 파일 하나로, 같은 대화에서 이어서 진행합니다. 지표정의를 먼저 읽어두면 세션수·매출 같은 용어를 헷갈리지 않습니다.</div>
     </div>
 
     <div class="lab" id="lab5">
@@ -448,7 +447,7 @@
         <div class="prompt"><div class="pt">② 이어서<button class="copy" type="button">복사</button></div><pre>앞으로 평균·합계를 낼 때 그 날들을 어떻게 처리할지 먼저 제안해줘. 0으로 채우는 것과 제외하는 것의 차이도 설명해.</pre></div>
         <ul class="check"><li>빈 날짜를 정확히 짚었는지 (몇 월 며칠)</li><li>"0으로 채우지 말고 분모에서 뺀다"는 결론이 나왔는지</li></ul>
         <details class="faq"><summary>정답 보기</summary><div>
-          <p><b>결측 2일 (2024-05-12, 2024-06-09).</b> 둘 다 이벤트로그에 "집계 서버 오류로 지표 미수집"으로 기록돼 있습니다.</p>
+          <p><b>결측 2일 (2026-10-12, 2026-11-09).</b> 둘 다 이벤트로그에 "집계 서버 오류로 지표 미수집"으로 기록돼 있습니다.</p>
           <p>0으로 채우면 하루 평균 매출이 <b>약 109만원 → 107만원(약 2% 낮게)</b> 나옵니다. 이런 게 쌓여 "매출이 줄었다"는 잘못된 결론이 됩니다. 지표정의 시트 맨 아래에도 "0으로 채우지 말 것"이라고 적혀 있어요. 실무 데이터엔 이런 문서가 딸려 오는데, 대부분 안 읽습니다.</p>
         </div></details>
       </div>
@@ -463,12 +462,12 @@
         <details class="faq"><summary>정답 보기 (결측 제외, 88일 기준)</summary><div>
           <div class="table-wrap"><table>
             <tr><th>월</th><th>매출</th><th>주문수</th><th>전월 대비</th></tr>
-            <tr><td>2024-04</td><td class="num">29,293,291원</td><td class="num">1,271건</td><td class="num">—</td></tr>
-            <tr><td>2024-05</td><td class="num">31,811,341원</td><td class="num">1,374건</td><td class="num"><b>+8.6%</b></td></tr>
-            <tr><td>2024-06</td><td class="num">34,816,757원</td><td class="num">1,530건</td><td class="num"><b>+9.4%</b></td></tr>
+            <tr><td>2026-09</td><td class="num">29,293,291원</td><td class="num">1,271건</td><td class="num">—</td></tr>
+            <tr><td>2026-10</td><td class="num">31,811,341원</td><td class="num">1,374건</td><td class="num"><b>+8.6%</b></td></tr>
+            <tr><td>2026-11</td><td class="num">34,816,757원</td><td class="num">1,530건</td><td class="num"><b>+9.4%</b></td></tr>
             <tr><td><b>합계</b></td><td class="num"><b>95,921,389원</b></td><td class="num"><b>4,175건</b></td><td></td></tr>
           </table></div>
-          <div class="callout warn"><div class="k">달마다 일수가 다릅니다</div>데이터는 6/29에서 끝나고, 결측일(5/12, 6/9)도 빠집니다. 실제로 집계된 날은 4월 30일 · 5월 30일 · <b>6월 28일</b>. 일수가 다른 달을 그냥 비교하면 안 됩니다. 안 짚었다면 — "월별 집계 일수가 다른데, 하루 평균으로도 비교해줘." 하루 평균으로 보면 6월은 5월보다 <b>+17.3%</b>로, 월 합계(+9.4%)보다 훨씬 가파르게 올랐습니다.</div>
+          <div class="callout warn"><div class="k">달마다 일수가 다릅니다</div>데이터는 11/29에서 끝나고, 결측일(10/12, 11/9)도 빠집니다. 실제로 집계된 날은 9월 30일 · 10월 30일 · <b>11월 28일</b>. 일수가 다른 달을 그냥 비교하면 안 됩니다. 안 짚었다면 — "월별 집계 일수가 다른데, 하루 평균으로도 비교해줘." 하루 평균으로 보면 11월은 10월보다 <b>+17.3%</b>로, 월 합계(+9.4%)보다 훨씬 가파르게 올랐습니다.</div>
         </div></details>
       </div>
     </div>
@@ -478,16 +477,16 @@
       <div class="lab-body">
         <div class="prompt"><div class="pt">① 이상치<button class="copy" type="button">복사</button></div><pre>매출이 7일 이동평균 대비 유난히 튀거나 꺼진 날(이상치)을 찾아줘. 그리고 이벤트로그 시트에 그날 무슨 일이 있었는지 대조해서 표로 만들어줘. 이벤트로그에 없는 날은 원인을 추측하지 말고 '원인불명'으로 남겨줘.</pre></div>
         <div class="prompt"><div class="pt">② 이어서<button class="copy" type="button">복사</button></div><pre>가장 크게 꺼진 날의 세션수·장바구니추가·주문수를 그 전주 같은 요일과 나란히 비교해줘. 어느 단계에서 무너졌는지 한 줄로.</pre></div>
-        <ul class="check"><li>5/18(결제 모듈 장애)과 6/20(인플루언서 라이브)을 이벤트로그와 연결해서 설명했는지</li><li>결측일(5/12, 6/9)을 "최저 매출일"로 착각하지 않았는지</li><li>이벤트로그에 없는데 혼자 "아마 이래서 그런듯"이라고 단정하지 않았는지</li></ul>
+        <ul class="check"><li>10/18(결제 모듈 장애)과 11/20(인플루언서 라이브)을 이벤트로그와 연결해서 설명했는지</li><li>결측일(10/12, 11/9)을 "최저 매출일"로 착각하지 않았는지</li><li>이벤트로그에 없는데 혼자 "아마 이래서 그런듯"이라고 단정하지 않았는지</li></ul>
         <details class="faq"><summary>정답 보기</summary><div>
           <div class="table-wrap"><table>
             <tr><th>날짜</th><th>매출</th><th>이벤트로그</th></tr>
-            <tr><td><b>2024-06-20 (목)</b></td><td class="num"><b>3,537,499원</b> (최고)</td><td>인플루언서 라이브 방송</td></tr>
-            <tr><td>2024-06-21 (금)</td><td class="num">1,669,877원</td><td>라이브 후광 효과</td></tr>
-            <tr><td><b>2024-05-18 (토)</b></td><td class="num"><b>75,050원</b> (최저)</td><td><b>결제 모듈 장애 — 종일 결제 실패</b></td></tr>
+            <tr><td><b>2026-11-20 (금)</b></td><td class="num"><b>3,537,499원</b> (최고)</td><td>인플루언서 라이브 방송</td></tr>
+            <tr><td>2026-11-21 (토)</td><td class="num">1,669,877원</td><td>라이브 후광 효과</td></tr>
+            <tr><td><b>2026-10-18 (일)</b></td><td class="num"><b>75,050원</b> (최저)</td><td><b>결제 모듈 장애 — 종일 결제 실패</b></td></tr>
           </table></div>
-          <p><b>5/18을 뜯어보면</b> — 전주 토요일(5/11)과 비교하면 세션 430 → 373, 장바구니추가 93 → 78로 조금 줄었을 뿐 평소 토요일 범위 안인데, <b>주문은 32건 → 3건</b>, 매출 75,050원. 방문도 장바구니도 정상인데 주문만 무너졌습니다. "매출이 떨어졌다"가 아니라 <b>"결제 단계에서만 떨어졌다"</b>까지 가야 원인이 잡힙니다.</p>
-          <p>라이브 방송은 인과로 단정하지 말고 "추정"으로. 반면 5/18 결제 장애처럼 <b>메커니즘이 명확한 것</b>은 인과로 봐도 무리가 없습니다.</p>
+          <p><b>10/18을 뜯어보면</b> — 전주 일요일(10/11)과 비교하면 세션 430 → 373, 장바구니추가 93 → 78로 조금 줄었을 뿐 평소 일요일 범위 안인데, <b>주문은 32건 → 3건</b>, 매출 75,050원. 방문도 장바구니도 정상인데 주문만 무너졌습니다. "매출이 떨어졌다"가 아니라 <b>"결제 단계에서만 떨어졌다"</b>까지 가야 원인이 잡힙니다.</p>
+          <p>라이브 방송은 인과로 단정하지 말고 "추정"으로. 반면 10/18 결제 장애처럼 <b>메커니즘이 명확한 것</b>은 인과로 봐도 무리가 없습니다.</p>
         </div></details>
       </div>
     </div>
@@ -512,7 +511,7 @@
         <div class="prompt"><div class="pt">③ 함정 찾기<button class="copy" type="button">복사</button></div><pre>이 표만 보고 판단할 때 놓칠 수 있는 함정을 3가지 짚어줘.</pre></div>
         <details class="faq"><summary>함정 3가지 보기</summary><div>
           <ol class="plain">
-            <li><b>"유튜브 ROAS 3.10 꼴찌니 끄자"</b> — 성급합니다. 6/20 라이브 날의 1위 유입 채널이 유튜브였어요. 평균이 이벤트 하나에 끌려다니는지부터 확인해야 합니다 — "6월 20일을 빼고 채널별 ROAS를 다시 계산해줘." 이 데이터는 빼도 <b>3.11로 거의 그대로</b>라, 이벤트 탓이 아니라 원래 효율이 낮은 편입니다. 확인한 다음에 판단하는 것이 핵심입니다.</li>
+            <li><b>"유튜브 ROAS 3.10 꼴찌니 끄자"</b> — 성급합니다. 11/20 라이브 날의 1위 유입 채널이 유튜브였어요. 평균이 이벤트 하나에 끌려다니는지부터 확인해야 합니다 — "11월 20일을 빼고 채널별 ROAS를 다시 계산해줘." 이 데이터는 빼도 <b>3.11로 거의 그대로</b>라, 이벤트 탓이 아니라 원래 효율이 낮은 편입니다. 확인한 다음에 판단하는 것이 핵심입니다.</li>
             <li><b>"직접/재방문 전환율 12.99% 최고니 여기 투자하자"</b> — 이 채널엔 광고비를 넣을 수가 없습니다. 다른 채널이 데려온 고객이 돌아온 결과라, 인스타·유튜브의 성과 일부가 여기 잡혀 있어요.</li>
             <li><b>"네이버 ROAS 10.02니 예산 몰자"</b> — 검색 광고는 이미 살 마음이 있는 사람을 데려옵니다. 예산을 늘려도 검색량 자체가 늘지는 않아요.</li>
           </ol>
@@ -581,7 +580,7 @@
     <div class="block">
       <h4>준비물 — 분석용 파일 ②</h4>
       <div class="linklist"><a href="files/lesson3/orders_1year.xlsx" download>orders_1year.xlsx ⬇</a></div>
-      <div class="callout"><div class="k">2023-07 ~ 2024-06 · 주문 586건 · 시트 5개</div><b>주문로그 / 고객마스터 / 상품마스터 / 환불로그 / 읽기전_주의</b> — 실습 9~13은 이 파일 하나로, 새 대화를 열어 이어서 진행합니다.</div>
+      <div class="callout"><div class="k">2025-11 ~ 2026-11 · 주문 586건 · 시트 5개</div><b>주문로그 / 고객마스터 / 상품마스터 / 환불로그 / 읽기전_주의</b> — 실습 9~13은 이 파일 하나로, 새 대화를 열어 이어서 진행합니다.</div>
       <div class="callout warn"><div class="k">전체가 아니라 샘플입니다</div>이 파일은 회사 전체 주문이 아니라 <b>회원 360명의 샘플</b>입니다. 총매출을 회사 실적으로 쓰면 안 되고, 샘플로는 <b>비율</b>(파레토 비중·환불률)을 봅니다. "이 파일이 전수인가 샘플인가"를 먼저 확인하는 습관을 들이세요.</div>
     </div>
 
@@ -682,9 +681,9 @@
             <tr><td class="num">2</td><td>90일 총 매출</td><td><b>95,921,389원</b></td><td></td></tr>
             <tr><td class="num">3</td><td>90일 총 주문</td><td><b>4,175건</b></td><td></td></tr>
             <tr><td class="num">4</td><td>하루 평균 매출</td><td><b>약 1,090,016원</b> (÷88)</td><td>결측일을 0으로 채워 ÷90</td></tr>
-            <tr><td class="num">5</td><td>6월 전월 대비 증감률 (월 합계 / 하루 평균)</td><td><b>+9.4% / +17.3%</b></td><td>월별 일수 차이를 안 봄</td></tr>
-            <tr><td class="num">6</td><td>최고 매출일</td><td><b>6/20 · 3,537,499원</b></td><td></td></tr>
-            <tr><td class="num">7</td><td>최저 매출일</td><td><b>5/18 · 75,050원</b> (결제 장애)</td><td>결측일을 최저로 착각</td></tr>
+            <tr><td class="num">5</td><td>11월 전월 대비 증감률 (월 합계 / 하루 평균)</td><td><b>+9.4% / +17.3%</b></td><td>월별 일수 차이를 안 봄</td></tr>
+            <tr><td class="num">6</td><td>최고 매출일</td><td><b>11/20 · 3,537,499원</b></td><td></td></tr>
+            <tr><td class="num">7</td><td>최저 매출일</td><td><b>10/18 · 75,050원</b> (결제 장애)</td><td>결측일을 최저로 착각</td></tr>
             <tr><td class="num">8</td><td>네이버검색 ROAS</td><td><b>10.02</b> (최고)</td><td></td></tr>
             <tr><td class="num">9</td><td>유튜브 ROAS</td><td><b>3.10</b> (최저)</td><td></td></tr>
             <tr><td class="num">10</td><td>직접/재방문 전환율</td><td><b>12.99%</b></td><td>광고비 0으로 나눠 오류</td></tr>
@@ -704,29 +703,13 @@
       </div>
     </div>
 
-    <div class="lab" id="lab14">
-      <div class="lab-head"><span class="lab-no">실습 14</span><h3>차트로 — 분석 리포트에 넣을 그림 만들기</h3></div>
-      <div class="lab-body">
-        <p>실습 6의 추세와 실습 10의 파레토를 그림으로 만듭니다. 각각의 대화로 돌아가 이어서 시키세요.</p>
-        <div class="prompt"><div class="pt">① 추세 선그래프<button class="copy" type="button">복사</button></div><pre>일별 매출과 7일 이동평균을 함께 보여주는 선그래프를 그려줘. 결측일(5/12, 6/9)은 0으로 그리지 말고 선을 끊어줘. 5/18과 6/20에는 이벤트로그 내용을 짧은 라벨로 달아줘. 그림 파일로도 저장해줘.</pre></div>
-        <div class="prompt"><div class="pt">② 파레토 차트<button class="copy" type="button">복사</button></div><pre>상품별 순매출 막대(많은 순)와 누적 비율 꺾은선을 한 그림에 그려줘. 누적 비율은 오른쪽 축 0~100%로, 80% 위치에 점선을 그어줘. A/B/C 등급은 막대 색으로 구분해줘.</pre></div>
-        <ul class="check"><li>선그래프에서 5/12, 6/9에 가짜 골짜기(0)가 없는지</li><li>파레토 차트의 누적 비율이 100%에서 끝나는지, 80% 점선이 유리 텀블러 근처에 걸리는지</li></ul>
-        <details class="faq"><summary>정답 확인 — 숨은 함정</summary><div>
-          <p><b>결측일을 0으로 그리면</b> 5/12, 6/9에 매출이 바닥으로 떨어진 것처럼 V자가 생깁니다. 진짜 바닥은 5/18(결제 장애) 하나뿐인데, 그림만 본 사람은 "5월에 세 번 무너졌다"고 읽어요. 표에서 지킨 원칙이 그림에서 깨지기 쉽습니다.</p>
-          <p><b>파레토 차트에서 막대와 누적선을 같은 축에 그리면</b> 막대(수백만 원)에 비해 누적선(0~100)이 바닥에 깔려 안 보입니다. 축을 둘로 나누라고 지시해야 합니다.</p>
-        </div></details>
-        <div class="prompt"><div class="pt">③ 그림이 안 나올 때<button class="copy" type="button">복사</button></div><pre>이 분석을 차트로 그릴 수 있게 X축·Y축 값만 깔끔한 표로 정리해줘.</pre></div>
-        <p class="muted">그림이 안 나오면 차트용 표를 받아 엑셀이나 Google Sheets에서 [삽입 → 차트]로 그리면 됩니다.</p>
-      </div>
-    </div>
-
     <div class="block">
       <h3>분석은 발표로 끝난다</h3>
-      <p>데이터를 그대로 슬라이드에 붙이는 게 가장 흔한 실수입니다. "6월 매출 3,482만원"은 사실이지 인사이트가 아닙니다.</p>
+      <p>데이터를 그대로 슬라이드에 붙이는 게 가장 흔한 실수입니다. "11월 매출 3,482만원"은 사실이지 인사이트가 아닙니다.</p>
       <div class="flow">
-        <div class="flow-step"><div class="flow-t">데이터</div><div class="flow-d">"6월 매출 3,482만원(전월 대비 +9.4%), 유튜브 ROAS 3.10"</div></div>
+        <div class="flow-step"><div class="flow-t">데이터</div><div class="flow-d">"11월 매출 3,482만원(전월 대비 +9.4%), 유튜브 ROAS 3.10"</div></div>
         <div class="flow-arrow">→</div>
-        <div class="flow-step"><div class="flow-t">인사이트</div><div class="flow-d">"6월은 집계일이 적은데도 최고치 — 하루 평균은 +17%. 다만 유튜브는 라이브 날을 빼도 광고비 대비 효율이 가장 낮음"</div></div>
+        <div class="flow-step"><div class="flow-t">인사이트</div><div class="flow-d">"11월은 집계일이 적은데도 최고치 — 하루 평균은 +17%. 다만 유튜브는 라이브 날을 빼도 광고비 대비 효율이 가장 낮음"</div></div>
         <div class="flow-arrow">→</div>
         <div class="flow-step hl"><div class="flow-t">액션</div><div class="flow-d">"다음 달 유튜브 상시 광고 일부를 효율 높은 채널로 재배분하고, 라이브 같은 이벤트형으로만 쓰는 안을 제안"</div></div>
       </div>
@@ -765,7 +748,7 @@
       <ul class="check"><li>엉뚱한 계정(개인용 vs 회사용)에 연결되지 않았는지</li></ul>
 
       <h4>③ 분석 리포트 올리기</h4>
-      <div class="prompt"><div class="pt">Google Sheets로 정리 요청<button class="copy" type="button">복사</button></div><pre>방금 만든 ABC 등급 표와 파레토 차트를 Google Sheets에 새 시트로 만들어줘. A/B/C 등급별로 배경색을 다르게 표시해줘.</pre></div>
+      <div class="prompt"><div class="pt">Google Sheets로 정리 요청<button class="copy" type="button">복사</button></div><pre>방금 만든 ABC 등급 표를 Google Sheets에 새 시트로 만들어줘. A/B/C 등급별로 배경색을 다르게 표시해줘.</pre></div>
       <div class="prompt"><div class="pt">요약 탭 추가<button class="copy" type="button">복사</button></div><pre>같은 스프레드시트에 '요약' 탭을 맨 앞에 추가해줘. 맨 위에는 "데이터 → 인사이트 → 액션" 세 줄, 그 아래엔 이번 분석의 기준(정제 기준, 매출 집계 기준)과 핵심 숫자 검수표(지표 | 값 | 계산식 | 원본 시트·컬럼), 마지막엔 다음에 확인이 필요한 항목을 넣어줘. 숫자는 다른 탭의 값과 반드시 일치시켜줘.</pre></div>
       <div class="callout tip">
         <div class="k">검수 포인트</div>
@@ -825,26 +808,26 @@
 
       <h4>1단계 — 9월 순매출 확정</h4>
       <ul class="plain">
-        <li>저장할 결과물: <code>9월_정제주문.xlsx</code>, 정제 로그, <code>정제규칙.txt</code>(다음 달에도 쓸 수 있게 기준만 정리 → 그린컵 Project 지식에 올리기)</li>
+        <li>저장할 결과물: <code>9월_정제주문.xlsx</code>, 정제 로그, <code>정제규칙.txt</code>(다음 달에도 쓸 수 있게 기준만 정리 → 2단계에서 다시 첨부)</li>
       </ul>
       <ul class="checklist" data-solo-checklist="lesson3-1">
         <li><label><input type="checkbox"><span>본사 작업요청의 기준과 운영일지·상품마스터 요청을 하나씩 대조했고, 기준마다 몇 건을 처리했는지 확인했다</span></label></li>
         <li><label><input type="checkbox"><span>뺀 주문, 고친 주문, 반영하지 않은 환불이 정제 로그에 주문ID와 이유로 한 줄씩 남아 있다</span></label></li>
         <li><label><input type="checkbox"><span>단체주문과 환불은 어떤 금액을 더하고 빼는지 본사 기준과 직접 대조했다</span></label></li>
-        <li><label><input type="checkbox"><span><code>정제규칙.txt</code>에 파일 이름이나 주문ID가 아니라 다음 달에도 그대로 쓸 수 있는 기준만 적었고, Project 지식에 올렸다</span></label></li>
+        <li><label><input type="checkbox"><span><code>정제규칙.txt</code>에 파일 이름이나 주문ID가 아니라 다음 달에도 그대로 쓸 수 있는 기준만 적었고, 2단계에서 다시 쓸 수 있게 보관했다</span></label></li>
         <li><label><input type="checkbox"><span>AI 답만 믿지 않고, 정제 전 합계에서 순매출까지 더하고 뺀 과정을 직접 따라가 검산했다</span></label></li>
       </ul>
 
-      <h4>2단계 — 10월 ABC 분석 (Project 지식에 올린 <code>정제규칙.txt</code>가 있어야 풀림)</h4>
+      <h4>2단계 — 10월 ABC 분석 (1단계에서 저장한 <code>정제규칙.txt</code>가 있어야 풀림)</h4>
       <ul class="plain">
-        <li>입력: 10월 자료는 대화창에 첨부, 정제 기준은 Project 지식의 <code>정제규칙.txt</code></li>
+        <li>입력: 10월 자료와 1단계의 <code>정제규칙.txt</code>를 함께 대화창에 첨부</li>
         <li>저장할 결과물: <code>10월_ABC분석</code> (Google Sheets), 바뀐 것이 있으면 고친 <code>정제규칙.txt</code></li>
       </ul>
       <ul class="checklist" data-solo-checklist="lesson3-2">
         <li><label><input type="checkbox"><span>정제 전에 9월과 달라진 파일 형식, 칸 이름, 날짜 표기를 먼저 확인했다</span></label></li>
         <li><label><input type="checkbox"><span>10월 자료만으로 부족한 기준은 1단계 폴더에서 다시 찾아 반영했다</span></label></li>
         <li><label><input type="checkbox"><span>환불마다 원래 주문이 어느 달인지 확인했고, 10월에서 빼지 않은 환불은 따로 표로 남겼다</span></label></li>
-        <li><label><input type="checkbox"><span>규칙에 없던 기준이 새로 생겼다면 <code>정제규칙.txt</code>에 추가했고, Project 지식의 파일도 고친 것으로 바꿨다</span></label></li>
+        <li><label><input type="checkbox"><span>규칙에 없던 기준이 새로 생겼다면 <code>정제규칙.txt</code>에 추가해 고친 파일로 저장했다</span></label></li>
         <li><label><input type="checkbox"><span>AI 답만 믿지 않고, 상품별 순매출의 합이 10월 순매출과 같은지, 누적 비율과 등급 경계가 맞는지 직접 검산했다</span></label></li>
       </ul>
 
