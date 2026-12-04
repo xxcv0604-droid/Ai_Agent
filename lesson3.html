@@ -1,0 +1,534 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>3회차 — 지저분한 데이터로 실무 분석</title>
+<style>
+  :root{
+    --bg:#F6F7FA;
+    --surface:#FFFFFF;
+    --surface-2:#EEF1F7;
+    --text:#1B2130;
+    --text-muted:#5B6475;
+    --border:#E1E5EC;
+    --accent:#3652D6;
+    --accent-ink:#22348F;
+    --accent-soft:#E8ECFC;
+    --warn:#9A5B12;
+    --warn-soft:#FBEFDB;
+    --warn-border:#EFD3A3;
+    --good:#1D7A4C;
+    --good-soft:#E4F5EC;
+    --bad:#C0392B;
+    --bad-soft:#FCEDEB;
+    --code-bg:#F1F3F8;
+    color-scheme:light;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --bg:#12151C;--surface:#1A1E27;--surface-2:#20242F;--text:#E8EAF0;--text-muted:#9BA3B4;
+      --border:#2B303C;--accent:#8DA0FF;--accent-ink:#C4CFFF;--accent-soft:#242C4C;
+      --warn:#E8B369;--warn-soft:#3A2C14;--warn-border:#5B441F;--good:#7BD3A6;--good-soft:#153627;
+      --bad:#F08A7E;--bad-soft:#3A1E1B;--code-bg:#161A22;
+      color-scheme:dark;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#12151C;--surface:#1A1E27;--surface-2:#20242F;--text:#E8EAF0;--text-muted:#9BA3B4;
+    --border:#2B303C;--accent:#8DA0FF;--accent-ink:#C4CFFF;--accent-soft:#242C4C;
+    --warn:#E8B369;--warn-soft:#3A2C14;--warn-border:#5B441F;--good:#7BD3A6;--good-soft:#153627;
+    --bad:#F08A7E;--bad-soft:#3A1E1B;--code-bg:#161A22;
+    color-scheme:dark;
+  }
+
+  *{box-sizing:border-box;}
+  body{
+    margin:0;background:var(--bg);color:var(--text);
+    font-family:"Noto Sans KR","Pretendard",-apple-system,sans-serif;
+    font-size:17px;line-height:1.65;
+    padding-inline:20px;
+    padding-block:max(24px, env(safe-area-inset-top,0px)) 64px;
+  }
+  h1,h2,h3,h4{font-family:"IBM Plex Sans KR","Noto Sans KR",sans-serif;text-wrap:balance;margin:0;}
+  .wrap{max-width:880px;margin:0 auto;}
+
+  header.top{padding-block:28px 20px;border-bottom:1px solid var(--border);margin-bottom:8px;}
+  .eyebrow{display:inline-block;font-size:14px;font-weight:700;letter-spacing:.06em;color:var(--accent-ink);background:var(--accent-soft);padding:4px 10px;border-radius:999px;margin-bottom:12px;}
+  header.top h1{font-size:clamp(28px,5vw,38px);font-weight:800;}
+  header.top .sub{color:var(--text-muted);font-size:16px;margin-top:8px;}
+
+  nav.jump{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;display:flex;gap:8px;padding-block:10px;background:var(--bg);overflow-x:auto;margin-bottom:8px;}
+  nav.jump a{flex:0 0 auto;font-size:15px;font-weight:600;color:var(--text-muted);text-decoration:none;padding:7px 14px;border-radius:999px;border:1px solid var(--border);background:var(--surface);white-space:nowrap;}
+  nav.jump a:hover,nav.jump a:focus-visible{color:var(--accent-ink);border-color:var(--accent);outline:none;}
+
+  section.period{padding-block:36px;}
+  section.period + section.period{border-top:1px solid var(--border);}
+  .period-head{margin-bottom:22px;}
+  .period-head h2{font-size:26px;font-weight:800;}
+
+  .block{margin-block:22px;}
+  .block h3{font-size:19px;font-weight:700;margin-bottom:10px;}
+  .block h4{font-size:16.5px;font-weight:700;margin:16px 0 8px;}
+  .block p{margin:0 0 8px;}
+  .muted{color:var(--text-muted);font-size:15.5px;}
+
+  .flow{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch;justify-content:center;margin-block:14px;}
+  .flow-step{flex:1 1 150px;max-width:210px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px 12px;text-align:center;}
+  .flow-step.hl{background:var(--accent-soft);border-color:color-mix(in srgb, var(--accent) 35%, var(--border));}
+  .flow-num{font-size:24px;font-weight:800;color:var(--accent-ink);margin-bottom:6px;}
+  .flow-t{font-size:15.5px;font-weight:700;margin-bottom:4px;}
+  .flow-d{font-size:13.5px;color:var(--text-muted);}
+  .flow-arrow{display:flex;align-items:center;font-size:18px;color:var(--text-muted);flex:0 0 auto;}
+  @media (max-width:560px){.flow{flex-direction:column;align-items:center;}.flow-step{max-width:none;width:100%;}.flow-arrow{transform:rotate(90deg);}}
+
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 16px;}
+  .card .k{font-size:15px;font-weight:700;color:var(--accent-ink);margin-bottom:4px;}
+  .card .v{font-size:15px;color:var(--text-muted);}
+
+  table{width:100%;border-collapse:collapse;font-size:15.5px;}
+  th,td{padding:8px 10px;text-align:left;vertical-align:top;}
+  th{background:var(--surface-2);font-weight:700;white-space:nowrap;}
+  .diagram-wrap{margin-block:16px;border-radius:12px;border:1px solid var(--border);background:var(--surface);padding:12px;}
+  .diagram-wrap svg{width:100%;height:auto;display:block;}
+
+  .table-wrap{overflow-x:auto;border-radius:10px;border:1px solid var(--border);background:var(--surface);margin-block:10px;}
+  .table-wrap th,.table-wrap td{border-bottom:1px solid var(--border);}
+  .table-wrap tr:last-child td{border-bottom:none;}
+  td.num{font-variant-numeric:tabular-nums;}
+
+  .callout{border-radius:12px;padding:14px 18px;font-size:15.5px;margin-block:14px;border:1px solid var(--border);background:var(--surface);}
+  .callout .k{font-weight:800;font-size:14.5px;margin-bottom:4px;color:var(--accent-ink);}
+  .callout.tip{background:var(--accent-soft);border-color:color-mix(in srgb, var(--accent) 25%, var(--border));}
+  .callout.warn{background:var(--warn-soft);border-color:var(--warn-border);}
+  .callout.warn .k{color:var(--warn);}
+  .callout.action{background:var(--good-soft);border-color:color-mix(in srgb, var(--good) 35%, var(--border));}
+  .callout.action .k{color:var(--good);}
+
+  .ba{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-block:12px;}
+  @media (max-width:560px){.ba{grid-template-columns:1fr;}}
+  .ba .box{border-radius:12px;padding:16px;font-size:15px;border:1px solid var(--border);}
+  .ba .bad{background:var(--bad-soft);border-color:color-mix(in srgb, var(--bad) 30%, var(--border));}
+  .ba .good{background:var(--good-soft);border-color:color-mix(in srgb, var(--good) 30%, var(--border));}
+  .ba .label{font-size:13px;font-weight:800;letter-spacing:.04em;margin-bottom:6px;}
+  .ba .bad .label{color:var(--bad);}
+  .ba .good .label{color:var(--good);}
+  .ba .quote{background:var(--surface);border-radius:8px;padding:10px 12px;margin-block:6px;font-size:14.5px;line-height:1.6;font-family:"IBM Plex Mono",ui-monospace,monospace;}
+
+  .prompt{position:relative;margin:10px 0;border:1px solid color-mix(in srgb, var(--accent) 30%, var(--border));border-radius:10px;background:var(--surface);}
+  .prompt .pt{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 8px 6px 14px;border-bottom:1px solid var(--border);font-size:13px;font-weight:700;color:var(--accent-ink);}
+  .prompt pre{margin:0;padding:12px 14px;font:15px/1.65 "Noto Sans KR",sans-serif;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;}
+  .copy{font:600 13px "Noto Sans KR",sans-serif;color:var(--accent-ink);background:var(--accent-soft);border:1px solid transparent;border-radius:8px;padding:4px 10px;cursor:pointer;}
+  .copy:hover{border-color:var(--accent);}
+  .copy:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+
+  .lab{margin-block:24px;border-radius:16px;border:1px solid color-mix(in srgb, var(--good) 40%, var(--border));background:var(--surface);overflow:hidden;}
+  .lab-head{background:var(--good-soft);padding:12px 18px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;}
+  .lab-no{font-size:13px;font-weight:800;letter-spacing:.06em;color:var(--good);}
+  .lab-head h3{font-size:19px;font-weight:800;}
+  .lab-body{padding:14px 18px 18px;}
+  .lab-body > p{margin:0 0 8px;}
+  .check{list-style:none;margin:8px 0;padding:0;}
+  .check li{position:relative;padding-left:26px;margin-block:6px;font-size:15.5px;}
+  .check li::before{content:"✓";position:absolute;left:4px;top:0;color:var(--good);font-weight:800;}
+
+  .linklist{display:flex;flex-wrap:wrap;gap:8px;margin-block:10px;}
+  .linklist span{font-size:14px;font-weight:600;color:var(--accent-ink);background:var(--accent-soft);padding:6px 12px;border-radius:999px;font-family:"IBM Plex Mono",ui-monospace,monospace;}
+  .linklist a{font-size:14px;font-weight:600;color:var(--accent-ink);background:var(--accent-soft);padding:6px 12px;border-radius:999px;font-family:"IBM Plex Mono",ui-monospace,monospace;text-decoration:none;border:1px solid transparent;}
+  .linklist a:hover,.linklist a:focus-visible{border-color:var(--accent);outline:none;}
+
+  ul.plain,ol.plain{margin:6px 0;padding-left:20px;}
+  ul.plain li,ol.plain li{margin-block:5px;font-size:15.5px;}
+  code{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:.9em;background:var(--code-bg);padding:1px 5px;border-radius:5px;}
+
+  .faq{border:1px solid var(--border);border-radius:12px;background:var(--surface);margin-block:8px;}
+  .faq summary{cursor:pointer;padding:12px 16px;font-weight:700;font-size:15.5px;}
+  .faq summary:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;border-radius:12px;}
+  .faq div{padding:0 16px 14px;font-size:15.5px;color:var(--text-muted);}
+
+  .solo{margin-block:32px;border-radius:16px;border:2px solid color-mix(in srgb, var(--warn) 45%, var(--border));background:var(--surface);overflow:hidden;}
+  .solo-head{background:var(--warn-soft);padding:14px 18px;}
+  .solo-head .tag{font-size:13px;font-weight:800;letter-spacing:.06em;color:var(--warn);}
+  .solo-head h3{font-size:21px;font-weight:800;margin-top:4px;}
+  .solo-body{padding:16px 18px 20px;}
+  .solo-body h4{font-size:16.5px;font-weight:700;margin:18px 0 8px;}
+
+  .checklist{list-style:none;margin:8px 0;padding:0;}
+  .checklist li{margin-block:4px;}
+  .checklist label{display:flex;align-items:flex-start;gap:10px;padding:9px 10px;border-radius:9px;cursor:pointer;font-size:15.5px;border:1px solid transparent;}
+  .checklist label:hover{background:var(--surface-2);}
+  .checklist input[type="checkbox"]{width:19px;height:19px;flex:0 0 auto;margin-top:1px;accent-color:var(--good);cursor:pointer;}
+  .checklist input[type="checkbox"]:checked ~ span{color:var(--text-muted);text-decoration:line-through;}
+  .checklist label:has(input:checked){background:var(--good-soft);border-color:color-mix(in srgb, var(--good) 30%, var(--border));}
+
+  footer{margin-top:40px;padding-top:20px;border-top:1px solid var(--border);color:var(--text-muted);font-size:14.5px;}
+  @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;}}
+  html{scroll-behavior:smooth;}
+</style>
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=IBM+Plex+Sans+KR:wght@600;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+
+<a href="index.html" style="position:fixed;top:12px;left:12px;z-index:50;font:600 13px 'Noto Sans KR',sans-serif;color:var(--accent-ink);background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:6px 14px;text-decoration:none;box-shadow:0 1px 4px rgba(0,0,0,.12);">← 전체 커리큘럼</a>
+<div class="wrap">
+  <header class="top">
+    <span class="eyebrow">AI 에이전트 과정 · Agent1</span>
+    <h1>3회차 — 지저분한 데이터로 실무 분석</h1>
+    <p class="sub">제각각인 표기를 정리하고, 추세·이상치·상관관계를 읽고, 파레토 분석으로 "어디에 집중할지" 답을 뽑아내기</p>
+  </header>
+
+  <nav class="jump" aria-label="섹션 이동">
+    <a href="#p1">데이터 정제</a>
+    <a href="#p2">추세·이상치·상관관계</a>
+    <a href="#p3">파레토·ABC 분석</a>
+    <a href="#solo">개인 실습</a>
+  </nav>
+
+  <!-- 1교시 -->
+  <section class="period" id="p1">
+    <div class="period-head">
+      <h2>지저분한 데이터, 정제부터</h2>
+    </div>
+
+    <div class="block">
+      <h3>데이터 작업은 네 단계로 이루어집니다</h3>
+      <p>엑셀 파일 하나를 받으면 바로 "분석해줘"로 가고 싶지만, 실무에서는 순서가 있습니다. 순서를 건너뛰면 그럴듯하지만 틀린 결과가 나옵니다.</p>
+      <div class="flow">
+        <div class="flow-step"><div class="flow-num">①</div><div class="flow-t">수집</div><div class="flow-d">어디서 온 자료인지 확인</div></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step hl"><div class="flow-num">②</div><div class="flow-t">정제</div><div class="flow-d">오늘 집중할 부분</div></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><div class="flow-num">③</div><div class="flow-t">분석</div><div class="flow-d">추세·비교·순위</div></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><div class="flow-num">④</div><div class="flow-t">해석</div><div class="flow-d">그래서 무엇을 할지</div></div>
+      </div>
+      <p class="muted">오늘은 ②에 가장 공을 들입니다. 여기서 틀리면 ③·④는 아무리 그럴듯해도 전부 틀립니다.</p>
+    </div>
+
+    <div class="block">
+      <h3>왜 분석보다 정제가 먼저인가</h3>
+      <p>실무 데이터는 깔끔하게 오지 않습니다. 같은 사람이 "인스타"와 "인스타그램"으로, 같은 상품이 "데일리텀블러"와 "데일리 텀불러"로 따로 들어옵니다. <b>정제 없이 분석하면, 겉보기엔 그럴듯한 틀린 숫자</b>가 나옵니다.</p>
+      <div class="cards">
+        <div class="card"><div class="k">표기 통일</div><div class="v">같은 뜻, 다른 표기를 하나로</div></div>
+        <div class="card"><div class="k">중복 판정</div><div class="v">같은 사람·같은 주문이 두 번 잡히는지</div></div>
+        <div class="card"><div class="k">형식 표준화</div><div class="v">날짜·금액·연락처를 한 가지 형식으로</div></div>
+        <div class="card"><div class="k">개인정보 처리</div><div class="v">분석엔 필요 없는 이름·연락처는 빼고</div></div>
+      </div>
+    </div>
+
+    <div class="block">
+      <h3>AI도 계산을 틀릴 수 있다 — 검산하는 습관</h3>
+      <p>행이 수백 개를 넘어가면, AI도 합계·평균을 틀리게 계산하는 경우가 가끔 있습니다. <b>개발자가 아니어도</b> 할 수 있는 검산 방법이 있습니다.</p>
+      <ul class="plain">
+        <li>결과의 총합을 엑셀 자체 함수(SUM 등)로 한 번 더 확인해달라고 요청하기</li>
+        <li>행 개수가 원본과 같은지 먼저 물어보기 ("원본은 몇 행이고, 분석에 쓴 행은 몇 개야?")</li>
+        <li>눈에 띄는 숫자 한두 개는 직접 손으로 계산해 대조하기</li>
+      </ul>
+      <div class="callout warn">
+        <div class="k">주의</div>
+        "정확히 계산해줘"라고 말한다고 안 틀리는 게 아닙니다. 사람이 샘플로 검산하는 습관이 유일하게 확실한 방법입니다.
+      </div>
+    </div>
+
+    <div class="block">
+      <h3>정제할 때 내리는 판단 3가지 — 지우나, 남기나, 표시하나</h3>
+      <div class="table-wrap"><table>
+        <tr><th>상황</th><th>하면 안 되는 것</th><th>해야 하는 것</th></tr>
+        <tr><td><b>빈칸 (결측)</b></td><td>0이나 평균으로 채우기</td><td><code>[결측]</code>으로 표시하고 그대로 두기. 집계할 땐 분모에서도 빼기</td></tr>
+        <tr><td><b>중복 의심</b></td><td>자동으로 합치기</td><td><code>[중복의심]</code> 표시 + 근거. 합치는 건 사람이</td></tr>
+        <tr><td><b>이상한 값</b></td><td>조용히 고치거나 지우기</td><td><code>[확인필요]</code> 표시하고 왜 이상한지 남기기</td></tr>
+      </table></div>
+      <div class="callout tip"><div class="k">관통하는 원칙 하나</div><b>모르는 건 모른다고 남긴다.</b> 이걸 안 시키면 AI는 아는 척하는 쪽을 고릅니다. 빈칸은 0으로, 비슷한 이름은 합치고, 이상한 값은 그럴듯하게 고쳐놓죠.</div>
+      <div class="callout warn"><div class="k">데이터 작업 최대의 위험</div>AI가 뭘 바꿨는지 모르는 것. 그래서 정제를 시킬 땐 항상 한 줄 더 붙입니다.</div>
+      <div class="prompt"><div class="pt">한 줄 더<button class="copy" type="button">복사</button></div><pre>네가 값을 바꾼 행은 전부 따로 목록으로 보여줘. 원래 값과 바꾼 값을 나란히.</pre></div>
+    </div>
+
+    <div class="block">
+      <h3>정제 지시 체크리스트 12항목</h3>
+      <p class="muted">빠진 항목이 곧 사고 지점입니다.</p>
+      <div class="table-wrap"><table>
+        <tr><th>#</th><th>항목</th><th>지시 예</th></tr>
+        <tr><td class="num">1</td><td>날짜 형식</td><td>"모두 YYYY-MM-DD로. 연도가 없으면 [연도불명] 표시"</td></tr>
+        <tr><td class="num">2</td><td>숫자·통화</td><td>"금액은 숫자만. 원·콤마·₩ 제거"</td></tr>
+        <tr><td class="num">3</td><td>단위</td><td>"'5.7만'처럼 만 단위 표기는 원 단위로 환산"</td></tr>
+        <tr><td class="num">4</td><td>한글 수량·금액</td><td>"'두개'→2, '삼만원'→30000. 단, 변환한 행은 표시"</td></tr>
+        <tr><td class="num">5</td><td>명칭 통일</td><td>"상품명은 상품마스터의 정식 명칭으로"</td></tr>
+        <tr><td class="num">6</td><td>앞뒤 공백</td><td>"이름·이메일의 앞뒤 공백 제거"</td></tr>
+        <tr><td class="num">7</td><td>대소문자</td><td>"이메일은 소문자로 통일"</td></tr>
+        <tr><td class="num">8</td><td>빈칸</td><td>"빈칸은 채우지 말고 [결측] 표시"</td></tr>
+        <tr><td class="num">9</td><td>완전 중복</td><td>"모든 열이 같은 행만 제거하고, 몇 건 지웠는지 알려줘"</td></tr>
+        <tr><td class="num">10</td><td>유사 중복</td><td>"비슷하지만 다른 행은 합치지 말고 의심 표시"</td></tr>
+        <tr><td class="num"><b>11</b></td><td><b>값의 타당성</b></td><td><b>"단가×수량과 금액이 안 맞는 행을 찾아줘"</b></td></tr>
+        <tr><td class="num">12</td><td>변경 이력</td><td>"바꾼 값은 원래 값과 함께 목록으로"</td></tr>
+      </table></div>
+      <div class="callout tip"><div class="k">11번이 대부분 빠집니다</div>형식은 다 맞췄는데 값이 말이 안 되는 것 — 정가 17,000원짜리가 30,000원에 팔렸다든가 — 은 형식 검사로 안 걸립니다. "이 값이 애초에 가능한 값인가"를 한 번 더 물어야 해요.</div>
+    </div>
+
+    <div class="block">
+      <h3>같은 데이터, 다른 숫자 — 분모 전쟁</h3>
+      <p>데이터 회의에서 제일 자주 나는 싸움은 계산 실수가 아니라 <b>정의가 서로 달라서</b> 생깁니다. "매출"이라는 말 하나도 사람마다 다르게 씁니다.</p>
+      <div class="table-wrap"><table>
+        <tr><th>지표</th><th>이렇게도 세고</th><th>이렇게도 센다</th><th>차이가 나는 이유</th></tr>
+        <tr><td><b>매출</b></td><td>결제 완료 총매출</td><td>환불 뺀 순매출</td><td>환불을 언제 빼느냐</td></tr>
+        <tr><td><b>객단가</b></td><td>매출 ÷ 주문 수</td><td>매출 ÷ 구매 고객 수</td><td>한 사람이 여러 번 사면 달라짐</td></tr>
+        <tr><td><b>전환율</b></td><td>주문 ÷ 세션</td><td>주문 ÷ 방문자(사람)</td><td>한 사람이 3번 오면 세션은 3</td></tr>
+        <tr><td><b>이탈률</b></td><td>최근 90일 미구매</td><td>최근 180일 미구매</td><td>기준 기간을 며칠로 잡느냐</td></tr>
+      </table></div>
+      <div class="prompt"><div class="pt">이렇게 시킵니다<button class="copy" type="button">복사</button></div><pre>매출을 계산할 때 기준을 명시해줘.
+① 결제 완료 총매출 기준
+② 환불 뺀 순매출 기준
+두 값을 모두 계산하고, 차이가 나는 이유를 한 줄로 설명해줘.</pre></div>
+      <div class="callout tip"><div class="k">실무 요령</div><b>"두 가지 다 계산해줘."</b> 둘 다 보면 어느 쪽으로 보고할지 판단이 서요. 보고서엔 반드시 정의를 병기합니다 — "순매출 9,592만원(환불 차감 기준)".</div>
+      <div class="callout"><div class="k">왜 AI가 안 물어보나?</div>정의를 안 주면 AI는 가장 흔한 정의를 골라 조용히 계산합니다. 틀린 게 아니라 말을 안 한 것이죠. 그래서 "애매하면 물어봐"보다 <b>"정의를 명시하고, 여러 해석이 가능하면 전부 계산해줘"</b>가 더 잘 먹힙니다. (이 '분모 전쟁'은 전환율·재구매율처럼 다른 회차에서 쓰는 지표에도 똑같이 적용됩니다.)</div>
+    </div>
+
+    <div class="lab" id="lab1">
+      <div class="lab-head"><span class="lab-no">실습 1</span><h3>고객 명단 정리 — 표기 통일 + 중복 판정</h3></div>
+      <div class="lab-body">
+        <div class="linklist"><a href="files/lesson3/customer_list_messy.xlsx" download>customer_list_messy.xlsx ⬇</a></div>
+        <p>이 파일엔 시트가 3개 있습니다 — 실제 고객명단(고객명단), 가입경로 표기 기준(가입경로_표기표), 작업 전 꼭 읽을 안내(취급주의). 세 개를 함께 올립니다.</p>
+        <div class="prompt"><div class="pt">정제 요청<button class="copy" type="button">복사</button></div><pre>customer_list_messy.xlsx를 분석해줘. '취급주의' 시트 안내대로 이름·연락처·이메일·생년월일은 고객ID로만 다루고, 결과에 원본 개인정보를 그대로 옮기지 마. '가입경로_표기표' 기준으로 가입경로 표기를 통일하고, 같은 사람인데 중복으로 들어간 행을 찾아 표로 보여줘. 판단 근거(이름 표기 차이, 연락처 형식 차이 등)도 같이 적어줘.</pre></div>
+        <ul class="check"><li>결과물에 실제 이름·전화번호·이메일이 그대로 노출되지 않았는지</li><li>C0002(김 민정)와 C0001(김민정)처럼 띄어쓰기·연락처 형식만 다른 중복을 잡아냈는지</li></ul>
+        <details class="faq"><summary>정답 확인 — 숨은 함정</summary><div>
+          C0005(박지호)의 연락처는 <code>10-4444-5555</code>로, 앞자리 '0'이 빠져 있습니다(메모에도 "연락처 앞자리 누락?"이라고 적혀 있음). 이런 행을 "다른 사람"으로 잘못 판단하지 않는지, 혹은 반대로 함부로 "같은 사람"이라 단정하지 않는지 확인하세요 — 확실하지 않으면 [확인필요]로 남기는 게 맞습니다.
+        </div></details>
+      </div>
+    </div>
+
+    <div class="lab">
+      <div class="lab-head"><span class="lab-no">실습 2</span><h3>주문 데이터 정제 — 날짜·금액·상품명 표준화</h3></div>
+      <div class="lab-body">
+        <div class="linklist"><a href="files/lesson3/messy_orders.xlsx" download>messy_orders.xlsx ⬇</a></div>
+        <p>'주문데이터_원본', '상품마스터', '입력규칙_안내' 세 시트를 함께 올립니다.</p>
+        <div class="prompt"><div class="pt">표준화 요청<button class="copy" type="button">복사</button></div><pre>messy_orders.xlsx를 '입력규칙_안내' 기준으로 표준화해줘. 주문일은 YYYY-MM-DD로, 금액은 숫자만(원·콤마·₩ 기호 제거), 상품명은 '상품마스터'의 정식 상품명으로, 결제수단은 카드/계좌이체/네이버페이 3종으로 통일해줘. 수량이 비어 있는 행은 고치지 말고 [확인필요]로 표시만 해줘.</pre></div>
+        <ul class="check"><li>'₩45000'처럼 원화 기호가 섞인 금액을 숫자로 제대로 바꿨는지</li><li>수량이 빈 ORD-0601-03을 임의로 채우지 않고 [확인필요]로 남겼는지</li></ul>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- 2교시 -->
+  <section class="period" id="p2">
+    <div class="period-head">
+      <h2>추세·이동평균 / 이상치·상관관계</h2>
+    </div>
+
+    <div class="block">
+      <h3>숫자가 튀는 날, 바로 "이상치"라고 하면 안 되는 이유</h3>
+      <p>매출이 평소보다 확 뛰거나 떨어진 날은 단순 노이즈일 수도, <b>진짜 이유가 있는 사건</b>일 수도 있습니다. 이동평균으로 흐름을 보고, 이벤트 기록과 맞춰봐야 진짜 원인을 압니다.</p>
+    </div>
+
+    <div class="lab">
+      <div class="lab-head"><span class="lab-no">실습 3</span><h3>매출 추세 + 이동평균, 이벤트와 맞춰보기</h3></div>
+      <div class="lab-body">
+        <div class="linklist"><a href="files/lesson3/sales_90days.xlsx" download>sales_90days.xlsx ⬇</a></div>
+        <p>'일별지표', '이벤트로그', '지표정의' 시트를 함께 올립니다. (지표정의를 먼저 읽어두면 세션수·매출 같은 용어를 헷갈리지 않습니다.)</p>
+        <div class="prompt"><div class="pt">추세+이동평균 요청<button class="copy" type="button">복사</button></div><pre>'일별지표' 시트로 90일 매출 추세를 분석해줘. 7일 이동평균선을 같이 그려주고, 이동평균 대비 크게 튀는 날(이상치)을 찾아줘. 각 이상치 날짜를 '이벤트로그' 시트와 대조해서, 진짜 원인(프로모션/장애/이벤트)이 있는지 없는지 구분해줘. 원인을 못 찾은 이상치는 원인불명으로 남겨줘.</pre></div>
+        <ul class="check"><li>5/18(결제 모듈 장애)과 6/20(인플루언서 라이브) 전후 변화를 이벤트로그와 연결해서 설명했는지</li><li>이벤트로그에 없는데 혼자 "아마 이래서 그런듯"이라고 추측해서 단정하지 않았는지</li></ul>
+      </div>
+    </div>
+
+    <div class="lab">
+      <div class="lab-head"><span class="lab-no">실습 4</span><h3>채널별 상관관계 — 세션 대비 효율</h3></div>
+      <div class="lab-body">
+        <div class="linklist"><a href="files/lesson3/sales_90days.xlsx" download>sales_90days.xlsx ⬇</a></div>
+        <p>이번엔 '채널별일별' 시트를 씁니다.</p>
+        <div class="prompt"><div class="pt">채널 효율 비교 요청<button class="copy" type="button">복사</button></div><pre>'채널별일별' 시트로 채널(인스타그램/네이버검색/유튜브/직접·재방문)별 세션수와 매출의 상관관계를 분석해줘. 채널별로 광고비 대비 매출(효율)도 같이 표로 뽑아줘. 광고비가 0인 채널(직접/재방문)은 효율 계산에서 나누기 오류 없이 따로 표시해줘.</pre></div>
+        <ul class="check"><li>직접/재방문 채널(광고비 0)에서 나눗셈 에러 없이 처리됐는지</li></ul>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- 3교시 -->
+  <section class="period" id="p3">
+    <div class="period-head">
+      <h2>파레토·ABC 분석 — 어디에 집중할까</h2>
+    </div>
+
+    <div class="block">
+      <h3>분석 전에 정의부터 정하기</h3>
+      <p>"매출"이라는 말 하나도 사람마다 다르게 씁니다. 취소 건은 포함인가요? 환불은 뺀 건가요, 아직 안 뺀 건가요? <b>숫자를 뽑기 전에 정의를 한 줄로 정해두면</b>, 나중에 "그 숫자 어떻게 나온 거예요?"라는 질문에 바로 답할 수 있습니다.</p>
+      <div class="callout tip">
+        <div class="k">습관</div>
+        분석 결과 맨 위에 "이 분석에서 매출은 ○○ 기준으로 계산했습니다" 한 줄을 꼭 남기세요. 직군 상관없이 숫자를 다루는 모든 보고서에 적용되는 습관입니다.
+      </div>
+    </div>
+
+    <div class="block">
+      <h3>상위 20%가 매출의 몇 %를 차지할까</h3>
+      <p><b>파레토 법칙(80/20 법칙)</b>: 흔히 상품의 상위 20%가 매출의 80% 가까이를 만듭니다. 이걸 숫자로 확인하고 <b>ABC 등급</b>(A: 핵심, B: 보통, C: 저빈도)으로 나누면, "어디에 재고·마케팅을 집중할지"가 보입니다.</p>
+
+      <div class="diagram-wrap">
+        <svg viewBox="0 0 480 260" role="img" aria-label="파레토 개념도: 매출 많은 순으로 막대를 늘어놓고 누적 비율선을 그리면, 상위 몇 개 상품에서 누적선이 80%를 넘는지 보인다">
+          <style>
+            .pt-label{font:600 12px "Noto Sans KR",sans-serif;fill:var(--text-muted);}
+            .pt-pct{font:700 11px "IBM Plex Mono",ui-monospace,monospace;fill:var(--accent-ink);}
+          </style>
+          <line x1="40" y1="20" x2="40" y2="220" stroke="var(--border)" stroke-width="1.5"/>
+          <line x1="40" y1="220" x2="440" y2="220" stroke="var(--border)" stroke-width="1.5"/>
+          <line x1="40" y1="60" x2="440" y2="60" stroke="var(--warn)" stroke-width="1.3" stroke-dasharray="4 4"/>
+          <text x="444" y="64" class="pt-pct" fill="var(--warn)">80%</text>
+
+          <rect x="50" y="130" width="60" height="90" rx="4" fill="var(--accent)"/>
+          <rect x="130" y="170" width="60" height="50" rx="4" fill="var(--accent)"/>
+          <rect x="210" y="190" width="60" height="30" rx="4" fill="var(--accent-soft)"/>
+          <rect x="290" y="200" width="60" height="20" rx="4" fill="var(--accent-soft)"/>
+          <rect x="370" y="210" width="60" height="10" rx="4" fill="var(--accent-soft)"/>
+
+          <text x="80" y="236" text-anchor="middle" class="pt-label">상품1</text>
+          <text x="160" y="236" text-anchor="middle" class="pt-label">상품2</text>
+          <text x="240" y="236" text-anchor="middle" class="pt-label">상품3</text>
+          <text x="320" y="236" text-anchor="middle" class="pt-label">상품4</text>
+          <text x="400" y="236" text-anchor="middle" class="pt-label">상품5</text>
+
+          <polyline points="80,130 160,80 240,50 320,30 400,20" fill="none" stroke="var(--good)" stroke-width="2.5" stroke-linejoin="round"/>
+          <circle cx="80" cy="130" r="4" fill="var(--good)"/>
+          <circle cx="160" cy="80" r="4" fill="var(--good)"/>
+          <circle cx="240" cy="50" r="4" fill="var(--good)"/>
+          <circle cx="320" cy="30" r="4" fill="var(--good)"/>
+          <circle cx="400" cy="20" r="4" fill="var(--good)"/>
+          <text x="90" y="118" class="pt-pct">45%</text>
+          <text x="170" y="68" class="pt-pct">70%</text>
+          <text x="250" y="42" class="pt-pct">85%</text>
+        </svg>
+        <p class="muted" style="margin-top:8px;">막대 = 상품별 매출(많은 순), 초록 선 = 누적 비율. 상품1·2만으로 누적 70%를 넘기면, 그 둘이 A등급 후보입니다. (실제 수치는 실습에서 직접 계산합니다)</p>
+      </div>
+    </div>
+
+    <div class="lab" id="lab5">
+      <div class="lab-head"><span class="lab-no">실습 5</span><h3>1년치 주문으로 상품 파레토·ABC 분석</h3></div>
+      <div class="lab-body">
+        <div class="linklist"><a href="files/lesson3/orders_1year.xlsx" download>orders_1year.xlsx ⬇</a></div>
+        <p>'주문로그', '상품마스터', '환불로그', '읽기전_주의' 시트를 함께 올립니다. 먼저 '읽기전_주의'를 읽고, 매출 집계에 무엇을 포함할지부터 정합니다.</p>
+        <div class="prompt"><div class="pt">매출 기준 정하기<button class="copy" type="button">복사</button></div><pre>'주문로그'의 '상태' 컬럼엔 정상/환불/취소가 섞여 있어. 매출 분석에서 취소 건은 제외하고, 환불 건은 '환불로그'의 환불금액만큼 차감해서 순매출을 계산해줘. 적용한 기준을 분석 맨 위에 한 줄로 밝혀줘.</pre></div>
+        <div class="prompt"><div class="pt">파레토·ABC 분석 요청<button class="copy" type="button">복사</button></div><pre>위 기준으로 계산한 순매출을 '상품마스터' 기준 상품별로 집계해서 매출 많은 순으로 정렬하고, 누적 매출 비율을 같이 표시해줘. 누적 80%까지를 A등급, 80~95%를 B등급, 나머지를 C등급으로 나눈 표를 만들어줘. 상위 20% 상품이 전체 매출의 몇 %를 차지하는지 한 줄로 요약해줘.</pre></div>
+        <ul class="check"><li>'취소' 상태 주문을 매출에서 뺐는지</li><li>환불된 금액을 순매출에서 제대로 차감했는지</li></ul>
+        <details class="faq"><summary>정답 확인 — 숨은 함정</summary><div>
+          '주문로그'엔 정상 주문만 있는 게 아니라 <b>취소</b> 상태 주문도 섞여 있습니다. 이걸 매출에 그대로 포함하면 실제보다 매출이 부풀려집니다. 또 '환불로그'의 환불 건은 '주문로그'엔 여전히 '정상'으로 남아 있을 수 있어, 환불로그를 따로 대조해서 차감해야 정확한 순매출이 나옵니다.
+        </div></details>
+      </div>
+    </div>
+
+    <div class="block">
+      <h3>숫자 검수 — 오늘 가장 중요한 습관</h3>
+      <p>지금까지 나온 숫자를 정답표와 대조하세요. 하나라도 다르면 어딘가를 놓쳤거나 AI가 틀린 것입니다.</p>
+      <details class="faq"><summary>핵심 숫자 정답표 10개</summary><div>
+        <div class="table-wrap"><table>
+          <tr><th>#</th><th>지표</th><th>정답</th><th>어디서 틀리나</th></tr>
+          <tr><td class="num">1</td><td>유효 일수 (sales_90days)</td><td><b>88일</b> (결측 2일 제외)</td><td>90일로 계산</td></tr>
+          <tr><td class="num">2</td><td>90일 총 매출</td><td><b>95,921,389원</b></td><td>결측일을 0으로 채움</td></tr>
+          <tr><td class="num">3</td><td>90일 총 주문</td><td><b>4,175건</b></td><td>결측일을 0으로 채움</td></tr>
+          <tr><td class="num">4</td><td>최고 매출일</td><td><b>6/20 · 3,537,499원</b></td><td></td></tr>
+          <tr><td class="num">5</td><td>최저 매출일</td><td><b>5/18 · 75,050원</b> (결제 장애)</td><td>결측일을 최저로 착각</td></tr>
+          <tr><td class="num">6</td><td>네이버검색 ROAS</td><td><b>10.02</b> (최고)</td><td></td></tr>
+          <tr><td class="num">7</td><td>유튜브 ROAS</td><td><b>3.10</b> (최저)</td><td></td></tr>
+          <tr><td class="num">8</td><td>정상 주문 수 (orders_1year)</td><td><b>548건</b> (전체 586 중)</td><td>환불·취소를 안 뺌</td></tr>
+          <tr><td class="num">9</td><td>상품 A등급 (누적 80%)</td><td><b>써모 보온병 · 데일리 텀블러 · 유리 텀블러</b></td><td></td></tr>
+          <tr><td class="num">10</td><td>환불 건수/금액</td><td><b>26건 / 787,000원</b></td><td></td></tr>
+        </table></div>
+      </div></details>
+      <div class="callout warn"><div class="k">정답과 다르다고 바로 AI를 탓하지 마세요</div>먼저 확인할 것 — 결측을 빼라고 말했나? 상태='정상'만 쓰라고 했나? 분모를 지정했나? 열에 아홉은 지시가 부족했던 것입니다. "구체적으로"가 데이터에선 <b>숫자 정의</b>로 나타납니다.</div>
+      <div class="prompt"><div class="pt">검수표<button class="copy" type="button">복사</button></div><pre>지금까지 낸 숫자들을 '지표 | 값 | 계산식 | 원본 시트·컬럼' 4칸 표로 정리해줘.</pre></div>
+      <div class="callout action"><div class="k">검수표가 있어야 5분</div>계산식과 출처가 같이 적힌 표라야 사람이 5분 안에 대조할 수 있어요. "총매출 9,592만원"만 있으면 검수에 30분이 걸립니다.</div>
+    </div>
+
+    <div class="block">
+      <h3>Google Sheets·Notion으로 공유하기</h3>
+      <p>분석 결과를 팀이 같이 보는 곳으로 옮깁니다. 둘 다 Claude에 <b>커넥터</b>로 연결해두면, 이후 회차에서도 다시 연결할 필요 없이 바로 씁니다.</p>
+
+      <h4>① 커넥터 연결하기 (처음 한 번만)</h4>
+      <div class="table-wrap">
+        <table>
+          <tr><th>서비스</th><th>연결 방법</th></tr>
+          <tr><td>Google Sheets</td><td>설정 → 커넥터 → Google Drive/Sheets 찾아 연결 → 구글 계정으로 로그인·권한 허용</td></tr>
+          <tr><td>Notion</td><td>설정 → 커넥터 → Notion 찾아 연결 → Notion 워크스페이스 선택 → 이 과정 자료를 쓸 페이지(또는 상위 페이지) 접근 허용</td></tr>
+        </table>
+      </div>
+      <div class="callout warn">
+        <div class="k">주의</div>
+        Notion 연결 시 "어떤 페이지까지 접근을 허용할지" 묻습니다. 회사 전체 워크스페이스가 아니라, <b>이 실습용으로 쓸 페이지(또는 그 하위)만</b> 선택하세요.
+      </div>
+
+      <h4>② 연결 확인</h4>
+      <div class="prompt"><div class="pt">연결 확인<button class="copy" type="button">복사</button></div><pre>내 Google Sheets랑 Notion이 연결됐는지 확인하고, 각각 어떤 파일/페이지에 접근할 수 있는지 보여줘.</pre></div>
+      <ul class="check"><li>엉뚱한 계정(개인용 vs 회사용)에 연결되지 않았는지</li></ul>
+
+      <h4>③ 결과 올리기</h4>
+      <div class="prompt"><div class="pt">Google Sheets로 정리 요청<button class="copy" type="button">복사</button></div><pre>방금 만든 ABC 등급 표와 파레토 차트를 Google Sheets에 새 시트로 만들어줘. A/B/C 등급별로 배경색을 다르게 표시해줘.</pre></div>
+      <div class="prompt"><div class="pt">Notion 리포트 요청<button class="copy" type="button">복사</button></div><pre>이번 분석 전체(정제 기준, 매출 집계 기준, 파레토·ABC 결과, 다음에 확인이 필요한 항목)를 Notion 페이지 하나로 정리해줘. 숫자는 Google Sheets 값과 반드시 일치시켜줘.</pre></div>
+      <div class="callout tip">
+        <div class="k">검수 포인트</div>
+        Google Sheets의 숫자와 Notion 리포트에 적힌 숫자가 같은지 한 번 대조해보세요 — 두 결과물을 따로 만들면 종종 숫자가 미묘하게 달라집니다.
+      </div>
+    </div>
+  </section>
+
+  <section class="solo" id="solo">
+    <div class="solo-head">
+      <div class="tag">개인 실습 — 오늘 혼자 해보기</div>
+      <h3>홍대점 9·10월 매출, 끝까지 혼자 정리하기</h3>
+    </div>
+    <div class="solo-body">
+      <p>그린컵 홍대점의 9월·10월 주문 기록을 정제해서 매출을 확정하고, 본사에 보고하는 일입니다. 프롬프트는 주지 않습니다. 오늘 배운 정제·ABC 분석으로 처음부터 끝까지 직접 지시해보세요.</p>
+      <p>실습은 <b>3단계</b>입니다. 2·3단계 자료는 비밀번호로 잠겨 있고, <b>앞 단계 정답 숫자가 다음 단계의 비밀번호</b>입니다. 1원이라도 틀리면 열리지 않습니다.</p>
+
+      <h4>자료</h4>
+      <div class="linklist">
+        <a href="files/lesson3/3회차_홍대점매출_개인실습.zip" download>3회차_홍대점매출_개인실습.zip ⬇</a>
+      </div>
+      <p class="muted">압축을 풀고 <code>먼저_읽어주세요.txt</code>부터 읽으세요. 단계별 안내는 폴더와 각 zip 안에 있습니다.</p>
+
+      <div class="callout tip">
+        <div class="k">잠긴 zip 여는 법</div>
+        윈도우 탐색기에서 zip을 더블클릭하고 파일을 꺼낼 때 비밀번호를 입력합니다(숫자만, 쉼표·"원" 없이). Claude에게 잠긴 zip을 그대로 주면 열지 못하니, <b>직접 풀어서 폴더로</b> 주세요.
+      </div>
+
+      <h4>제출물</h4>
+      <ul class="plain">
+        <li>1단계 — 9월 정제 주문과 정제 로그</li>
+        <li>2단계 — 10월 ABC 분석 (Google Sheets)</li>
+        <li>3단계 — 본사 보고 1장 (Notion), 업무 분해표</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>AI 에이전트 과정 · Agent1 · 3회차</footer>
+</div>
+
+<script>
+  document.querySelectorAll('.prompt').forEach(function(box){
+    var btn = box.querySelector('.copy');
+    var pre = box.querySelector('pre');
+    if(!btn || !pre) return;
+    btn.addEventListener('click', function(){
+      var text = pre.innerText;
+      var done = function(){ btn.textContent = '복사됨'; setTimeout(function(){ btn.textContent = '복사'; }, 1500); };
+      var fallback = function(){
+        var r = document.createRange(); r.selectNodeContents(pre);
+        var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+        btn.textContent = '선택됨 — Ctrl+C';
+        setTimeout(function(){ btn.textContent = '복사'; }, 2500);
+      };
+      try{
+        navigator.clipboard.writeText(text).then(done, fallback);
+      }catch(e){ fallback(); }
+    });
+  });
+
+  document.querySelectorAll('[data-solo-checklist]').forEach(function(list){
+    var key = 'checklist:' + list.getAttribute('data-solo-checklist');
+    var boxes = list.querySelectorAll('input[type="checkbox"]');
+    var load = function(){
+      try{
+        var saved = JSON.parse(localStorage.getItem(key) || '[]');
+        boxes.forEach(function(box, i){ box.checked = !!saved[i]; });
+      }catch(e){}
+    };
+    var save = function(){
+      try{
+        localStorage.setItem(key, JSON.stringify(Array.prototype.map.call(boxes, function(b){ return b.checked; })));
+      }catch(e){}
+    };
+    load();
+    boxes.forEach(function(box){ box.addEventListener('change', save); });
+  });
+</script>
+
+</body></html>
