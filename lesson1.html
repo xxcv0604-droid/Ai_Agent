@@ -651,13 +651,24 @@
       var text = pre.innerText;
       var done = function(){ btn.textContent = '복사됨'; setTimeout(function(){ btn.textContent = '복사'; }, 1500); };
       var fallback = function(){
+        var ok = false;
+        try{
+          var ta = document.createElement('textarea');
+          ta.value = text; ta.setAttribute('readonly', '');
+          ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;';
+          document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, text.length);
+          ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+        }catch(e){ ok = false; }
+        if(ok){ done(); return; }
         var r = document.createRange(); r.selectNodeContents(pre);
         var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
         btn.textContent = '선택됨 — Ctrl+C';
         setTimeout(function(){ btn.textContent = '복사'; }, 2500);
       };
       try{
-        navigator.clipboard.writeText(text).then(done, fallback);
+        if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(done, fallback); }
+        else { fallback(); }
       }catch(e){ fallback(); }
     });
   });
