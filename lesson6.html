@@ -1,0 +1,728 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>6회차 — 이미지 생성과 보정</title>
+<style>
+  :root{
+    --bg:#F6F7FA;--surface:#FFFFFF;--surface-2:#EEF1F7;--text:#1B2130;--text-muted:#5B6475;
+    --border:#E1E5EC;--accent:#3652D6;--accent-ink:#22348F;--accent-soft:#E8ECFC;
+    --warn:#9A5B12;--warn-soft:#FBEFDB;--warn-border:#EFD3A3;
+    --good:#1D7A4C;--good-soft:#E4F5EC;--bad:#C0392B;--bad-soft:#FCEDEB;--code-bg:#F1F3F8;
+    color-scheme:light;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --bg:#12151C;--surface:#1A1E27;--surface-2:#20242F;--text:#E8EAF0;--text-muted:#9BA3B4;
+      --border:#2B303C;--accent:#8DA0FF;--accent-ink:#C4CFFF;--accent-soft:#242C4C;
+      --warn:#E8B369;--warn-soft:#3A2C14;--warn-border:#5B441F;--good:#7BD3A6;--good-soft:#153627;
+      --bad:#F08A7E;--bad-soft:#3A1E1B;--code-bg:#161A22;
+      color-scheme:dark;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#12151C;--surface:#1A1E27;--surface-2:#20242F;--text:#E8EAF0;--text-muted:#9BA3B4;
+    --border:#2B303C;--accent:#8DA0FF;--accent-ink:#C4CFFF;--accent-soft:#242C4C;
+    --warn:#E8B369;--warn-soft:#3A2C14;--warn-border:#5B441F;--good:#7BD3A6;--good-soft:#153627;
+    --bad:#F08A7E;--bad-soft:#3A1E1B;--code-bg:#161A22;
+    color-scheme:dark;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;background:var(--bg);color:var(--text);
+    font-family:"Noto Sans KR","Pretendard",-apple-system,sans-serif;
+    font-size:17px;line-height:1.65;
+    padding-inline:20px;
+    padding-block:max(24px, env(safe-area-inset-top,0px)) 64px;
+  }
+  h1,h2,h3,h4{font-family:"IBM Plex Sans KR","Noto Sans KR",sans-serif;text-wrap:balance;margin:0;}
+  .wrap{max-width:880px;margin:0 auto;}
+  header.top{padding-block:28px 20px;border-bottom:1px solid var(--border);margin-bottom:8px;}
+  .eyebrow{display:inline-block;font-size:14px;font-weight:700;letter-spacing:.06em;color:var(--accent-ink);background:var(--accent-soft);padding:4px 10px;border-radius:999px;margin-bottom:12px;}
+  header.top h1{font-size:clamp(28px,5vw,38px);font-weight:800;}
+  header.top .sub{color:var(--text-muted);font-size:16px;margin-top:8px;}
+  nav.jump{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;display:flex;gap:8px;padding-block:10px;background:var(--bg);overflow-x:auto;margin-bottom:8px;}
+  nav.jump a{flex:0 0 auto;font-size:15px;font-weight:600;color:var(--text-muted);text-decoration:none;padding:7px 14px;border-radius:999px;border:1px solid var(--border);background:var(--surface);white-space:nowrap;}
+  nav.jump a:hover,nav.jump a:focus-visible{color:var(--accent-ink);border-color:var(--accent);outline:none;}
+  section.period{padding-block:36px;}
+  section.period + section.period{border-top:1px solid var(--border);}
+  .period-head{margin-bottom:22px;}
+  .period-head h2{font-size:26px;font-weight:800;}
+  .block{margin-block:22px;}
+  .block h3{font-size:19px;font-weight:700;margin-bottom:10px;}
+  .block h4{font-size:16.5px;font-weight:700;margin:16px 0 8px;}
+  .block p{margin:0 0 8px;}
+  .muted{color:var(--text-muted);font-size:15.5px;}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 16px;}
+  .card .k{font-size:15px;font-weight:700;color:var(--accent-ink);margin-bottom:4px;}
+  .card .v{font-size:15px;color:var(--text-muted);}
+  table{width:100%;border-collapse:collapse;font-size:15.5px;}
+  th,td{padding:8px 10px;text-align:left;vertical-align:top;}
+  th{background:var(--surface-2);font-weight:700;white-space:nowrap;}
+  .table-wrap{overflow-x:auto;border-radius:10px;border:1px solid var(--border);background:var(--surface);margin-block:10px;}
+  .table-wrap th,.table-wrap td{border-bottom:1px solid var(--border);}
+  .table-wrap tr:last-child td{border-bottom:none;}
+  .diagram-wrap{margin-block:16px;border-radius:12px;border:1px solid var(--border);background:var(--surface);padding:12px;}
+  .diagram-wrap svg{width:100%;height:auto;display:block;}
+  .flow{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch;justify-content:center;margin-block:14px;}
+  .flow-step{flex:1 1 150px;max-width:210px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px 12px;text-align:center;}
+  .flow-step.hl{background:var(--accent-soft);border-color:color-mix(in srgb, var(--accent) 35%, var(--border));}
+  .flow-num{font-size:24px;font-weight:800;color:var(--accent-ink);margin-bottom:6px;}
+  .flow-t{font-size:15.5px;font-weight:700;margin-bottom:4px;}
+  .flow-d{font-size:13.5px;color:var(--text-muted);}
+  .flow-arrow{display:flex;align-items:center;font-size:18px;color:var(--text-muted);flex:0 0 auto;}
+  @media (max-width:560px){.flow{flex-direction:column;align-items:center;}.flow-step{max-width:none;width:100%;}.flow-arrow{transform:rotate(90deg);}}
+  .callout{border-radius:12px;padding:14px 18px;font-size:15.5px;margin-block:14px;border:1px solid var(--border);background:var(--surface);}
+  .callout .k{font-weight:800;font-size:14.5px;margin-bottom:4px;color:var(--accent-ink);}
+  .callout.tip{background:var(--accent-soft);border-color:color-mix(in srgb, var(--accent) 25%, var(--border));}
+  .callout.warn{background:var(--warn-soft);border-color:var(--warn-border);}
+  .callout.warn .k{color:var(--warn);}
+  .callout.action{background:var(--good-soft);border-color:color-mix(in srgb, var(--good) 35%, var(--border));}
+  .callout.action .k{color:var(--good);}
+  .prompt{position:relative;margin:10px 0;border:1px solid color-mix(in srgb, var(--accent) 30%, var(--border));border-radius:10px;background:var(--surface);}
+  .prompt .pt{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 8px 6px 14px;border-bottom:1px solid var(--border);font-size:13px;font-weight:700;color:var(--accent-ink);}
+  .prompt pre{margin:0;padding:12px 14px;font:15px/1.65 "Noto Sans KR",sans-serif;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;}
+  .copy{font:600 13px "Noto Sans KR",sans-serif;color:var(--accent-ink);background:var(--accent-soft);border:1px solid transparent;border-radius:8px;padding:4px 10px;cursor:pointer;}
+  .copy:hover{border-color:var(--accent);}
+  .copy:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+  .lab{margin-block:24px;border-radius:16px;border:1px solid color-mix(in srgb, var(--good) 40%, var(--border));background:var(--surface);overflow:hidden;}
+  .lab-head{background:var(--good-soft);padding:12px 18px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;}
+  .lab-no{font-size:13px;font-weight:800;letter-spacing:.06em;color:var(--good);}
+  .lab-head h3{font-size:19px;font-weight:800;}
+  .lab-body{padding:14px 18px 18px;}
+  .lab-body > p{margin:0 0 8px;}
+  .check{list-style:none;margin:8px 0;padding:0;}
+  .check li{position:relative;padding-left:26px;margin-block:6px;font-size:15.5px;}
+  .check li::before{content:"✓";position:absolute;left:4px;top:0;color:var(--good);font-weight:800;}
+  .linklist{display:flex;flex-wrap:wrap;gap:8px;margin-block:10px;}
+  .linklist span{font-size:14px;font-weight:600;color:var(--accent-ink);background:var(--accent-soft);padding:6px 12px;border-radius:999px;font-family:"IBM Plex Mono",ui-monospace,monospace;}
+  .linklist a{font-size:14px;font-weight:600;color:var(--accent-ink);background:var(--accent-soft);padding:6px 12px;border-radius:999px;font-family:"IBM Plex Mono",ui-monospace,monospace;text-decoration:none;border:1px solid transparent;}
+  .linklist a:hover,.linklist a:focus-visible{border-color:var(--accent);outline:none;}
+  ul.plain,ol.plain{margin:6px 0;padding-left:20px;}
+  ul.plain li,ol.plain li{margin-block:5px;font-size:15.5px;}
+  code{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:.9em;background:var(--code-bg);padding:1px 5px;border-radius:5px;}
+  pre.code{margin:10px 0;padding:14px 16px;background:var(--code-bg);border:1px solid var(--border);border-radius:10px;font:14.5px/1.6 "IBM Plex Mono","D2Coding",ui-monospace,monospace;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;color:var(--text);}
+  .faq{border:1px solid var(--border);border-radius:12px;background:var(--surface);margin-block:8px;}
+  .faq summary{cursor:pointer;padding:12px 16px;font-weight:700;font-size:15.5px;}
+  .faq summary:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;border-radius:12px;}
+  .faq div{padding:0 16px 14px;font-size:15.5px;color:var(--text-muted);}
+  .solo{margin-block:32px;border-radius:16px;border:2px solid color-mix(in srgb, var(--warn) 45%, var(--border));background:var(--surface);overflow:hidden;}
+  .solo-head{background:var(--warn-soft);padding:14px 18px;}
+  .solo-head .tag{font-size:13px;font-weight:800;letter-spacing:.06em;color:var(--warn);}
+  .solo-head h3{font-size:21px;font-weight:800;margin-top:4px;}
+  .solo-body{padding:16px 18px 20px;}
+  .solo-body h4{font-size:16.5px;font-weight:700;margin:18px 0 8px;}
+  .checklist{list-style:none;margin:8px 0;padding:0;}
+  .checklist li{margin-block:4px;}
+  .checklist label{display:flex;align-items:flex-start;gap:10px;padding:9px 10px;border-radius:9px;cursor:pointer;font-size:15.5px;border:1px solid transparent;}
+  .checklist label:hover{background:var(--surface-2);}
+  .checklist input[type="checkbox"]{width:19px;height:19px;flex:0 0 auto;margin-top:1px;accent-color:var(--good);cursor:pointer;}
+  .checklist input[type="checkbox"]:checked ~ span{color:var(--text-muted);text-decoration:line-through;}
+  .checklist label:has(input:checked){background:var(--good-soft);border-color:color-mix(in srgb, var(--good) 30%, var(--border));}
+  footer{margin-top:40px;padding-top:20px;border-top:1px solid var(--border);color:var(--text-muted);font-size:14.5px;}
+  @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;}}
+  html{scroll-behavior:smooth;}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=IBM+Plex+Sans+KR:wght@600;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+
+<a href="index.html" style="position:fixed;top:12px;left:12px;z-index:50;font:600 13px 'Noto Sans KR',sans-serif;color:var(--accent-ink);background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:6px 14px;text-decoration:none;box-shadow:0 1px 4px rgba(0,0,0,.12);">← 전체 커리큘럼</a>
+<div class="wrap">
+  <header class="top">
+    <span class="eyebrow">AI 에이전트 과정 · Agent1</span>
+    <h1>6회차 — 이미지 생성과 보정</h1>
+    <p class="sub">말로 정확히 시키면 그림이 달라집니다 — 프롬프트 6요소로 만들고, Claude Design·Adobe로 다듬기</p>
+  </header>
+
+  <nav class="jump" aria-label="섹션 이동">
+    <a href="#s0">오늘 나올 단어</a>
+    <a href="#s1">벤치마크</a>
+    <a href="#s3">6요소</a>
+    <a href="#s4">프롬프트 뽑기</a>
+    <a href="#s5">Claude Design</a>
+    <a href="#s6">톤 묶기</a>
+    <a href="#s7">사고 지점</a>
+    <a href="#s8">Claude로 보정</a>
+    <a href="#s9">Adobe 커넥터</a>
+    <a href="#solo">개인 실습</a>
+    <a href="#home">집에서 해보기</a>
+  </nav>
+
+  <div class="block" style="margin-top:20px">
+    <p>새 이미지 AI가 나오면 사람들이 가장 먼저 시켜보는 시험문제가 있습니다 — <b>"펠리컨이 자전거를 타는 그림을 SVG[에스브이지](점과 선의 좌표만으로 그림을 그리는 코드 방식. 그림판처럼 색을 칠하는 게 아니라, "여기서 저기까지 선을 그어라"는 설계도를 글자로 적는 것)로 그려줘."</b> 좌표와 선만으로, 한 번에, 고쳐볼 수도 없이 그려야 하는 어려운 조합이라 <b>"세상이 어떻게 생겼는지 알고 조립하는 능력"</b>을 보는 시험입니다.</p>
+    <svg viewBox="0 0 420 240" role="img" aria-label="펠리컨이 자전거를 타는 모습을 나타낸 예시 그림: 부리가 큰 흰 새가 안장에 앉아 날개로 핸들을 잡고 페달을 밟고 있다" style="width:100%;max-width:380px;display:block;margin:14px auto;background:var(--surface-2);border:1px solid var(--border);border-radius:14px;padding:10px">
+      <line x1="20" y1="214" x2="400" y2="214" stroke="var(--border)" stroke-width="3"/>
+      <g fill="none" stroke="var(--text-muted)" stroke-linecap="round">
+        <circle cx="110" cy="170" r="42" stroke-width="6"/>
+        <circle cx="310" cy="170" r="42" stroke-width="6"/>
+        <g stroke-width="1.5"><line x1="110" y1="128" x2="110" y2="212"/><line x1="68" y1="170" x2="152" y2="170"/><line x1="80" y1="140" x2="140" y2="200"/><line x1="140" y1="140" x2="80" y2="200"/><line x1="310" y1="128" x2="310" y2="212"/><line x1="268" y1="170" x2="352" y2="170"/><line x1="280" y1="140" x2="340" y2="200"/><line x1="340" y1="140" x2="280" y2="200"/></g>
+        <g stroke-width="6" stroke-linejoin="round"><path d="M110 170 L195 170 L170 112 Z"/><path d="M170 112 L282 108 L195 170"/><path d="M282 108 L310 170"/><path d="M282 108 L276 92 L296 90"/></g>
+        <line x1="155" y1="109" x2="188" y2="109" stroke-width="8"/>
+        <line x1="195" y1="170" x2="214" y2="190" stroke-width="5"/>
+      </g>
+      <circle cx="195" cy="170" r="7" fill="var(--text-muted)"/>
+      <g stroke="#1B2130" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M134 84 L168 76 L170 100 Z" fill="#E4E7EE"/>
+        <path d="M170 100 Q198 128 200 140 L216 190" fill="none" stroke="#F4A93B" stroke-width="6"/>
+        <ellipse cx="226" cy="192" rx="12" ry="4.5" fill="#F4A93B"/>
+        <ellipse cx="170" cy="86" rx="42" ry="28" fill="#fff"/>
+        <path d="M196 74 C 214 72, 206 48, 236 46" fill="none" stroke-width="17"/>
+        <path d="M196 74 C 214 72, 206 48, 236 46" fill="none" stroke="#fff" stroke-width="13"/>
+        <circle cx="242" cy="40" r="15" fill="#fff"/>
+        <path d="M255 38 L330 58 Q300 100 254 52 Z" fill="#F4B03F"/>
+        <path d="M255 38 L330 58 L256 48 Z" fill="#E88A2A"/>
+        <path d="M180 82 Q226 80 284 92" fill="none" stroke="#9AA3B5" stroke-width="12"/>
+        <path d="M180 82 Q226 80 284 92" fill="none" stroke="#C9CFDC" stroke-width="8"/>
+      </g>
+      <circle cx="244" cy="36" r="2.8" fill="#1B2130"/>
+    </svg>
+    <p class="muted" style="text-align:center;margin-top:-6px">↑ 원·선·곡선 같은 도형만 겹쳐 그린 "펠리컨이 자전거를 타는" 예시입니다. 바퀴·프레임·몸통·부리를 하나씩 조립한 것이 SVG 그림입니다.</p>
+  </div>
+
+  <div class="block" id="s0">
+    <h3>오늘 나올 단어 8개</h3>
+    <div class="table-wrap">
+      <table>
+        <tr><th>단어</th><th>한 줄로</th></tr>
+        <tr><td><b>벤치마크</b></td><td>성능을 재려고 정해놓고 반복하는 시험문제</td></tr>
+        <tr><td><b>프롬프트 6요소</b></td><td>좋은 이미지 지시가 갖추는 여섯 칸 — 주제·구도·스타일·조명색·분위기·용도</td></tr>
+        <tr><td><b>네거티브 프롬프트</b></td><td>"이건 넣지 마" 목록</td></tr>
+        <tr><td><b>화면비</b></td><td>가로:세로 비율. 1:1·3:4·16:9 등</td></tr>
+        <tr><td><b>레퍼런스 이미지</b></td><td>참고로 첨부하는 이미지</td></tr>
+        <tr><td><b>텍스트 렌더링</b></td><td>이미지 안에 글자를 그려 넣는 능력</td></tr>
+        <tr><td><b>일관성</b></td><td>여러 장의 톤·스타일이 하나로 묶이는 것</td></tr>
+        <tr><td><b>출처 표식</b></td><td>AI가 만든 이미지임을 남기는 표시(워터마크·메타데이터)</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- 1교시 -->
+  <section class="period" id="s1">
+    <div class="period-head"><h2>AI 그림 실력, 어떻게 재나 — 벤치마크</h2></div>
+
+    <div class="block">
+      <h3>사진풍 이미지 모델의 '단골 함정'</h3>
+      <div class="table-wrap">
+        <table>
+          <tr><th>시험문제</th><th>무엇을 보나</th><th>왜 어려운가</th></tr>
+          <tr><td>손 클로즈업</td><td>해부학적 정확도</td><td>손가락 개수·관절이 자주 무너짐</td></tr>
+          <tr><td>간판에 한글 쓰기</td><td>텍스트 렌더링</td><td>한글·한자는 학습량이 적어 글자가 뭉개짐</td></tr>
+          <tr><td>"가득 찬 와인잔"</td><td>지시 준수</td><td>흔한 사진(반쯤 찬 잔) 쪽으로 끌림</td></tr>
+          <tr><td>"3시 15분을 가리키는 시계"</td><td>지시 준수</td><td>광고 사진(10시 10분) 쪽으로 끌림</td></tr>
+          <tr><td>사람 4명, 각자 다른 색 옷</td><td>개수·다중 지시</td><td>요소가 늘수록 하나씩 빠지거나 섞임</td></tr>
+          <tr><td>특정 각도에서 본 제품</td><td>공간 이해</td><td>"위에서 45도" 같은 지시가 자주 무시됨</td></tr>
+        </table>
+      </div>
+      <div class="callout tip"><div class="k">공통점 하나</div>실패는 대부분 <b>"세상에 흔한 쪽으로 미끄러지는 것"</b>입니다. 지시가 애매하면 AI는 가장 흔한 답을 그립니다. <b>흔하지 않은 걸 원하면, 그만큼 더 구체적으로 말해야</b> 합니다.</div>
+      <p class="muted">내 업무용 시험문제 3장은 이 페이지 맨 아래 '집에서 해보기'에서 직접 만들어 봅니다.</p>
+    </div>
+
+  </section>
+
+  <section class="period" id="s2">
+    <div class="period-head"><h2>도구 지도 — 뭘 언제 쓰나</h2></div>
+
+    <div class="block">
+      <h3>이미지 생성 도구</h3>
+      <div class="table-wrap">
+        <table>
+          <tr><th>도구 계열</th><th>강한 지점</th><th>이럴 때</th></tr>
+          <tr><td><b>GPT Image</b>(ChatGPT)</td><td>지시 준수, 글자 렌더링, 대화로 수정</td><td>배너·썸네일, 지시가 복잡할 때</td></tr>
+          <tr><td><b>Gemini 이미지</b>(나노 바나나)</td><td>사진 편집·합성, 기존 이미지 수정</td><td>"이 제품 사진 배경만 바꿔줘"</td></tr>
+          <tr><td><b>Midjourney</b></td><td>예술적 완성도·분위기</td><td>무드컷, 브랜드 비주얼</td></tr>
+          <tr><td><b>Ideogram</b></td><td>타이포그래피</td><td>글자가 주인공인 이미지</td></tr>
+          <tr><td><b>Flux</b> 계열</td><td>속도·가성비</td><td>많이 뽑아 고를 때</td></tr>
+        </table>
+      </div>
+      <p class="muted">도구를 다 살 필요는 없습니다. 쓰던 것 하나 + 나만의 벤치마크 3장이면 충분합니다.</p>
+    </div>
+
+    <div class="block">
+      <h3>그런데 Claude는?</h3>
+      <p>Claude는 사진풍 이미지를 직접 만들지 않습니다. 대신 이렇게 팀을 이룹니다.</p>
+      <div class="cards">
+        <div class="card"><div class="k">Claude — 기획·지시·검수</div><div class="v">내 의도를 이미지 AI가 알아듣는 문장으로 옮기고, 결과를 보고 비평</div></div>
+        <div class="card"><div class="k">이미지 도구 — 생성</div><div class="v">배경·사물·인물·질감·분위기를 실제로 그림</div></div>
+        <div class="card"><div class="k">Claude Design — 마감</div><div class="v">포스터·슬라이드의 레이아웃과 글자를 얹어 완성</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="period" id="s3">
+    <div class="period-head"><h2>이미지 프롬프트 6요소</h2></div>
+
+    <div class="block">
+      <div class="table-wrap">
+        <table>
+          <tr><th>요소</th><th>질문</th><th>그린컵 예시</th></tr>
+          <tr><td>① 주제·동작</td><td>누가/무엇이 뭘 하나</td><td>흰 책상 위 민트색 텀블러 한 개, 옆에 화분과 노트</td></tr>
+          <tr><td>② 구도·앵글</td><td>어디서, 얼마나 가까이, 여백은</td><td>정면에서 살짝 위, 중앙 배치, 오른쪽 1/3 비움</td></tr>
+          <tr><td>③ 스타일·매체</td><td>사진인가 그림인가</td><td>플랫 벡터 일러스트</td></tr>
+          <tr><td>④ 조명·색</td><td>밝기·색감</td><td>아침 자연광, 민트·아이보리·연회색</td></tr>
+          <tr><td>⑤ 분위기</td><td>어떤 느낌</td><td>조용하고 단정한 일상, 광고 같지 않게</td></tr>
+          <tr><td>⑥ 용도·비율·금지</td><td>어디 쓰나, 비율, 넣지 말 것</td><td>16:9, 이미지 안 글자 금지</td></tr>
+        </table>
+      </div>
+      <div class="callout warn"><div class="k">빈칸은 AI가 '가장 흔한 것'으로 채운다</div>④를 안 쓰면 AI가 조명을 안 정하는 게 아니라, 가장 흔한 조명으로 정합니다. 결과가 밋밋한 건 그래서입니다.</div>
+    </div>
+
+    <div class="block">
+      <h3>네거티브 프롬프트 — "이건 넣지 마"</h3>
+      <pre class="code">넣지 말 것: 이미지 안의 글자·로고·워터마크, 손 클로즈업,
+과장된 스톡사진 표정, 특정 브랜드 상표, 실존 인물과 닮은 얼굴,
+프레임·테두리, 형광색</pre>
+      <p class="muted">비율은 <b>먼저</b> 정합니다 — 상세페이지 배너 16:9, 인스타 1:1·4:5, 포스터 3:4, 스토리 9:16. 나중에 자르면 구도가 망가집니다. 그리고 글자는 이미지 모델에게 시키지 않습니다 — 한글이 자주 깨지고, 톤을 맞추기도 어렵습니다. 배경·사물은 이미지 AI, <b>글자는 Claude Design</b>에서 얹습니다.</p>
+    </div>
+  </section>
+
+  <section class="period" id="s4">
+    <div class="period-head"><h2>오늘의 핵심 — Claude로 이미지 프롬프트 뽑기</h2></div>
+
+    <div class="block">
+      <p>6요소를 매번 손으로 채우는 건 그림 작업이 아니라 <b>글쓰기 작업</b>입니다. 글쓰기는 Claude가 잘합니다.</p>
+      <div class="flow">
+        <div class="flow-step"><div class="flow-num">1</div><div class="flow-t">기획</div><div class="flow-d">Claude — 용도·톤을 듣고 컨셉 3안 제안</div></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><div class="flow-num">2</div><div class="flow-t">프롬프트 작성</div><div class="flow-d">Claude — 6요소 + 영어 버전 + 네거티브</div></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><div class="flow-num">3</div><div class="flow-t">생성</div><div class="flow-d">ChatGPT·Gemini 등 — 4장씩</div></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><div class="flow-num">4</div><div class="flow-t">검수</div><div class="flow-d">Claude — 지시와 뭐가 다른가</div></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step hl"><div class="flow-num">5</div><div class="flow-t">마감</div><div class="flow-d">Claude Design — 글자·레이아웃</div></div>
+      </div>
+    </div>
+
+    <div class="lab">
+      <div class="lab-head"><span class="lab-no">실습 1</span><h3>Claude로 프롬프트 뽑기</h3></div>
+      <div class="lab-body">
+        <div class="callout tip"><div class="k">첨부 — 새 대화, 올릴 파일 없음</div><b>새 대화</b>를 열고 마스터 지시문을 붙여넣습니다. 새로 올릴 파일은 없습니다.</div>
+        <p>아래 마스터 지시문을 Claude에 붙여넣고, 대괄호([ ]) 안을 내 상황에 맞게 채웁니다. 컨셉 3안을 받고 하나를 고른 뒤, 완성 프롬프트(한국어+영어+네거티브)를 받습니다.</p>
+        <div class="prompt"><div class="pt">마스터 지시문 — 프롬프트 뽑기<button class="copy" type="button">복사</button></div><pre>너는 숙련된 아트 디렉터야. 나는 이미지 생성 AI에 넣을 프롬프트가 필요해.
+
+  [용도] 그린컵 신제품 상세페이지 상단 배너
+  [제품] 민트색 스테인리스 텀블러 (350ml, 친환경 컨셉)
+  [보는 사람] 20~40대, 환경에 관심 있는 직장인
+  [느낌] 조용하고 단정한 일상. 과장된 광고 느낌은 피하고 싶음
+  [꼭 들어갈 것] 텀블러가 주인공, 자연광
+  [피할 것] 손 클로즈업, 이미지 안 글자, 형광색, 특정 브랜드 로고
+  [비율] 16:9, 오른쪽 1/3은 카피가 들어갈 여백
+
+  다음을 해줘:
+  1. 서로 확실히 다른 컨셉 3안을 한 줄씩 제안하고, 각각의 장단점을 알려줘.
+  2. 내가 하나를 고르면, 그 컨셉으로 프롬프트를 완성해줘. 이때
+     주제·동작 / 구도·앵글 / 스타일·매체 / 조명·색 / 분위기 / 비율·금지사항
+     여섯 가지를 모두 채워서 한 문단으로 써줘.
+  3. 같은 내용의 영어 버전도 함께 줘.
+  4. 넣지 말아야 할 요소(네거티브 프롬프트)를 따로 정리해줘.</pre></div>
+        <div class="callout tip"><div class="k">컨셉 3안을 건너뛰지 마세요</div>바로 프롬프트를 달라고 하면 첫 번째로 떠오른 뻔한 안이 나옵니다. 세 개를 놓고 고르는 순간, 여러분이 디렉터가 됩니다.</div>
+      </div>
+    </div>
+
+    <div class="lab">
+      <div class="lab-head"><span class="lab-no">실습 2</span><h3>생성 → 비평 → 재생성</h3></div>
+      <div class="lab-body">
+        <div class="callout tip"><div class="k">첨부 — 실습 1의 대화에서 이어서</div><b>실습 1의 대화에서 이어서</b> 진행합니다. 실습 1에서 받은 프롬프트로 이미지 도구에서 이미지를 만든 뒤, <b>그 이미지를 이 대화에 첨부</b>해 비평을 받습니다.</div>
+        <p>받은 프롬프트로 이미지를 만들고, 결과를 Claude에 보여준 뒤 한 번만 고쳐 다시 만듭니다.</p>
+        <h4>① 프롬프트를 복사해 이미지 도구에서 생성하기</h4>
+        <ol>
+          <li>실습 1에서 Claude가 준 <b>완성 프롬프트</b>를 드래그해서 복사합니다. 한국어·영어 버전 중 쓰는 도구가 더 잘 알아듣는 쪽을 고릅니다.</li>
+          <li>쓰는 이미지 도구(ChatGPT·Gemini 등)에서 <b>새 대화</b>를 열고 붙여넣습니다. 비율(16:9)이 프롬프트에 들어 있는지 확인합니다.</li>
+          <li>이미지를 생성합니다. 가능하면 4장 정도 뽑아서 가장 마음에 드는 1장을 고릅니다.</li>
+          <li>고른 이미지를 저장해 둡니다. 다음 단계에서 Claude에 첨부합니다.</li>
+        </ol>
+        <div class="callout warn"><div class="k">이 단계는 Claude가 아니라 이미지 도구에서 합니다</div>Claude는 사진풍 이미지를 직접 만들지 않습니다. 프롬프트는 Claude 대화에서 복사하고, 생성은 이미지 도구 화면에서 합니다.</div>
+        <h4>② 결과가 아쉬울 때 — AI를 비평가로 쓰기</h4>
+        <p>고른 이미지를 <b>실습 1의 Claude 대화</b>에 첨부하고 아래 지시문을 보냅니다.</p>
+        <div class="prompt"><div class="pt">결과 비평<button class="copy" type="button">복사</button></div><pre>방금 나온 이미지를 첨부할게. 내 프롬프트와 다른 점을 짚어주고,
+  프롬프트를 어떻게 고치면 좋을지 수정본으로 알려줘.
+  한 번에 한 가지만 바꿔줘.</pre></div>
+        <p class="muted">Claude는 이미지를 볼 수 있습니다. 만들지는 못해도, 왜 이상한지를 말로 풀어줍니다.</p>
+        <h4>③ 수정본으로 한 번만 다시 생성하기</h4>
+        <p>Claude가 준 수정본 프롬프트를 ①과 같은 방법으로 이미지 도구에 붙여넣어 다시 생성합니다. 처음 이미지와 나란히 놓고 무엇이 달라졌는지 비교합니다.</p>
+        <h4>④ (선택) 마음에 드는 이미지가 있을 때 — 스타일 역추출</h4>
+        <p>같은 대화에서 이어갑니다. 마음에 드는 이미지(방금 생성한 것이든, 따로 찾은 참고 이미지든)를 <b>첨부하고</b> 아래 프롬프트를 보냅니다. 주제는 이 대화에서 이미 정했으니 다시 쓰지 않아도 됩니다.</p>
+        <div class="prompt"><div class="pt">스타일 역추출<button class="copy" type="button">복사</button></div><pre>이 이미지를 참고해서 비슷한 느낌을 내고 싶어.
+스타일·조명·구도·색감을 분석해서, 우리가 지금까지 정한 주제에 맞는 프롬프트로 정리해줘.
+그대로 베끼지는 말고 스타일 방향만.</pre></div>
+        <p class="muted">마음에 드는 이미지가 없다면 아래 레퍼런스 이미지로 연습해 보세요.</p>
+        <div class="linklist">
+          <a href="files/lesson6/레퍼런스이미지.png" download>레퍼런스이미지.png ⬇</a>
+        </div>
+        <div class="callout warn"><div class="k">그대로 베끼라는 게 아닙니다</div>남의 작품을 복제하는 게 아니라, "내가 원하는 느낌"을 말로 옮기는 훈련입니다. 특정 작가 이름을 넣어 화풍을 흉내 내는 건 사내 공식물에서는 피하세요.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="period" id="s5">
+    <div class="period-head"><h2>Claude Design — 글자·레이아웃은 여기서</h2></div>
+
+    <div class="block">
+      <p>포스터·카드뉴스·배너는 결국 <b>글자가 반</b>입니다. 그런데 그 글자를 이미지 모델은 잘 못 씁니다. 그래서 작업을 나눕니다.</p>
+      <div class="table-wrap">
+        <table>
+          <tr><th></th><th>이미지 생성 AI</th><th>Claude Design</th></tr>
+          <tr><td>잘하는 것</td><td>배경·사물·인물·질감·분위기</td><td><b>레이아웃·글자·표·아이콘</b></td></tr>
+          <tr><td>한글</td><td>자주 깨진다</td><td><b>정확히 들어간다</b></td></tr>
+          <tr><td>수정</td><td>다시 뽑아야 한다</td><td><b>그 부분만 고친다</b></td></tr>
+          <tr><td>결과물</td><td>이미지 파일</td><td>포스터·슬라이드·한 장 보고서(PDF·PPTX 등)</td></tr>
+        </table>
+      </div>
+      <p class="muted">대화로 시안을 만들고, 캔버스에서 직접 고치고, PDF·PPTX 등으로 내보내는 기능입니다. 지금은 Claude 안에 들어와 있어서, 대화에서 디자인을 요청하거나 메시지 창의 출력 옵션에서 Design을 고르면 됩니다(화면 문구는 조금 다를 수 있음).</p>
+    </div>
+
+    <div class="lab">
+      <div class="lab-head"><span class="lab-no">실습 3</span><h3>Claude Design으로 포스터 마감</h3></div>
+      <div class="lab-body">
+        <div class="callout tip"><div class="k">첨부 — Claude Design에서 진행</div>Claude Design 화면에서 작업하고, <b>실습 2에서 만든 이미지</b>를 포스터 상단에 올립니다. 새로 내려받을 파일은 없습니다.</div>
+        <p>Claude Design에서 A4 세로 사내 공지 포스터를 만들고, 실습 2의 이미지를 상단에 배치한 뒤 말로 2~3회 수정해 PDF로 내보냅니다. 처음 요청은 한국어로 이렇게 합니다.</p>
+        <div class="prompt"><div class="pt">사내 공지 포스터<button class="copy" type="button">복사</button></div><pre>그린컵 신제품 사내 공지 포스터를 A4 세로로 만들어줘.
+  제목 "데일리 텀블러 출시", 부제 "12월 12일부터 사내 카페에서 만나보세요",
+  문의 "마케팅팀 내선 1234".
+  브랜드 톤: 다정한 존댓말, 과장 없이 담백하게. 민트·아이보리·연회색.
+  상단 1/3은 제품 이미지 자리로 비워줘.</pre></div>
+        <p class="muted">시안이 나오면 <i>"제목을 더 크게"</i>, <i>"민트를 좀 더 차분하게"</i>처럼 말로 고치면 됩니다. 그다음 실습 2에서 뽑은 이미지를 상단에 배치하고, PDF로 내보내면 끝입니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="period" id="s6">
+    <div class="period-head"><h2>여러 장이 필요할 때 — 톤 묶기</h2></div>
+
+    <div class="block">
+      <p>카드뉴스 5장이 제각각이면 아마추어처럼 보입니다. 한 번에 시킵니다.</p>
+    </div>
+
+    <div class="lab">
+      <div class="lab-head"><span class="lab-no">실습 4</span><h3>카드뉴스 5장 — 공통 규칙 만들기</h3></div>
+      <div class="lab-body">
+        <div class="callout tip"><div class="k">첨부 — 새 대화, 올릴 파일 없음</div><b>새 대화</b>를 열고 아래 지시문을 붙여넣습니다. 새로 올릴 파일은 없습니다.</div>
+        <p>아래 지시문으로 프롬프트 5개를 받아봅니다. 실제 5장 생성은 각자 수업 후에 이어서 해보고, 오늘은 <b>공통 규칙이 잘 잡혔는지</b>까지만 확인합니다.</p>
+        <div class="prompt"><div class="pt">세트로 뽑기<button class="copy" type="button">복사</button></div><pre>같은 스타일·조명·색감·구도 규칙을 유지하면서 주제만 바꾼 프롬프트 5개를 만들어줘.
+  톤: 실사 제품 사진풍, 아침 자연광, 민트·아이보리·연회색, 조용하고 단정한 분위기, 이미지 안 글자 금지.
+  공통 규칙을 먼저 한 덩어리로 적고, 그 뒤에 장별 차이만 적는 형식으로.
+  주제: 1) 제품 소개 2) 보온 성능 3) 세척 편의 4) 친환경 소재 5) 구매 안내</pre></div>
+        <div class="callout tip"><div class="k">핵심</div><b>공통 규칙 + 장별 차이</b> 형식이 핵심입니다. 이러면 톤이 묶이고, 나중에 6장째를 추가하기도 쉽습니다. "톤" 줄은 6요소의 ③ 스타일 · ④ 조명·색 · ⑤ 분위기를 한 줄로 모은 것이니, 내 브랜드에 맞게 바꿔 쓰세요.</div>
+      </div>
+    </div>
+
+    <div class="block">
+      <h3>한 번에 안 나온다 — 고쳐가는 습관</h3>
+      <div class="table-wrap">
+        <table>
+          <tr><th>습관</th><th>왜</th></tr>
+          <tr><td><b>4장씩 뽑아 고른다</b></td><td>한 장만 보고 판단하면 도구 탓을 하게 됨</td></tr>
+          <tr><td><b>한 번에 하나만 바꾼다</b></td><td>동시에 바꾸면 뭐가 효과였는지 모름</td></tr>
+          <tr><td><b>결과를 Claude에 보여준다</b></td><td>"왜 이상한지"를 말로 풀어줌</td></tr>
+          <tr><td><b>잘 된 프롬프트를 저장한다</b></td><td>다음에 톤 맞출 때 재활용</td></tr>
+          <tr><td><b>버전을 남긴다</b></td><td>배너_v1_자연광 처럼, 되돌아갈 수 있게</td></tr>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="period" id="s7">
+    <div class="period-head"><h2>실무에서 사고 나는 지점</h2></div>
+
+    <div class="block">
+      <p>이미지는 밖으로 나가는 결과물이라 글보다 위험합니다.</p>
+      <div class="table-wrap">
+        <table>
+          <tr><th>하지 말 것</th><th>왜</th></tr>
+          <tr><td>실존 인물·유명인을 닮게 만들기</td><td>초상권·퍼블리시티권 문제</td></tr>
+          <tr><td>브랜드 로고·캐릭터 넣기</td><td>상표권 문제</td></tr>
+          <tr><td>사실처럼 보이는 가짜 사진 만들기</td><td>실제 사건·인물처럼 보이면 그 자체로 위험</td></tr>
+          <tr><td>생성 이미지를 검수 없이 발행</td><td>손가락·눈·글자·제품 형태가 자주 어긋남</td></tr>
+          <tr><td>회사 규정 무시</td><td>대외 발행물의 AI 이미지 표기 의무가 느는 추세</td></tr>
+        </table>
+      </div>
+      <div class="callout warn"><div class="k">제품 이미지는 특히 조심</div>실제 제품과 다르게 생긴 이미지를 상세페이지에 쓰면 과장광고 문제로 번질 수 있습니다. 제품컷은 <b>실제 사진을 찍고 AI로 배경·보정만</b> 하는 쪽이 안전합니다 — 그 방법은 다음 섹션에서 다룹니다.</div>
+    </div>
+  </section>
+
+  <!-- 2교시/3교시 -->
+  <section class="period" id="s8">
+    <div class="period-head"><h2>이미 있는 사진 다듬기 — Claude로, 그리고 Adobe로</h2></div>
+    <div class="block">
+      <h3>Claude만으로 어디까지 되나</h3>
+      <p>Claude는 사진을 새로 그려 주지는 않지만, <b>올려 둔 사진은 직접 보정</b>할 수 있습니다. 코드로 처리한 뒤 보정된 사진 파일을 돌려주는 방식입니다. 설정에서 <b>코드 실행 및 파일 생성</b>(Code execution and file creation)이 켜져 있어야 합니다.</p>
+      <div class="table-wrap">
+        <table>
+          <tr><th>작업</th><th>Claude만으로</th><th>이유</th></tr>
+          <tr><td>밝기·대비·색온도·채도</td><td><b>잘 된다</b></td><td>사진 전체에 같은 값을 적용하는 작업</td></tr>
+          <tr><td>자르기·비율 맞추기·크기 변경·수평 맞추기</td><td><b>잘 된다</b></td><td>사진 전체를 한 번에 바꾸는 작업</td></tr>
+          <tr><td>여러 장에 같은 보정</td><td><b>잘 된다</b></td><td>사진을 여러 장 올리고 "전부 같은 보정"으로 한 번에</td></tr>
+          <tr><td>작은 잡티·작은 물건 지우기</td><td>배경이 단순하면 쓸 만하다</td><td>주변을 비슷하게 채우는 방식</td></tr>
+          <tr><td>배경 지우기·배경만 흐리게·배경색 바꾸기</td><td><b>윤곽이 단순하면 잘 된다</b></td><td>피사체와 배경의 경계를 정확히 가르는 작업. 꽃·식물처럼 가는 줄기와 솜털이 많으면 가장자리가 옅어지거나 일부 끊길 수 있어, 확대해서 확인하는 것이 좋다</td></tr>
+        </table>
+      </div>
+      <div class="callout tip"><div class="k">한 문장으로</div>사진 <b>전체</b>를 만지는 보정은 Claude만으로 충분합니다. 피사체 윤곽을 정확히 따야 하는 작업은 Adobe 쪽이 더 낫습니다.</div>
+    </div>
+
+    <div class="lab">
+      <div class="lab-head"><span class="lab-no">실습 5</span><h3>Claude만으로 사진 보정해 보기</h3></div>
+      <div class="lab-body">
+        <div class="callout tip"><div class="k">첨부 — 새 대화에서 사진 2장</div><b>새 대화</b>를 열고, 아래 사진 <b>2장(텀블러·꽃)</b>을 한꺼번에 대화창에 첨부하세요. 이 사진을 다음 실습에서 다시 씁니다.</div>
+        <p>사진 2장을 Claude 대화창에 올리고 아래 두 가지를 차례로 시킵니다. 아직 Adobe는 연결하지 않습니다.</p>
+        <div class="prompt"><div class="pt">1) 전체 보정<button class="copy" type="button">복사</button></div><pre>이 두 사진 모두 밝기랑 대비를 자연스럽게 올려주고,
+색온도를 조금 더 따뜻하게 바꿔줘.</pre></div>
+        <div class="prompt"><div class="pt">2) 배경 지우기 시도<button class="copy" type="button">복사</button></div><pre>두 사진 각각에서 가운데 피사체(텀블러, 꽃다발)만 남기고
+나머지는 다 지워서 투명 배경으로 만들어줘. 결과는 사진마다 따로 줘.</pre></div>
+        <ul class="check">
+          <li>답변에서 Claude가 <b>어떤 방식으로 처리했는지</b> 확인합니다. 코드(파이썬)로 처리했다고 나오면 Adobe를 쓴 것이 아닙니다.</li>
+          <li>2)의 결과를 <b>확대해서</b> 가장자리를 봅니다. 윤곽이 끊긴 곳, 가는 부분이 잘려 나간 곳, 흩어진 조각이 있는지 확인하고, <b>텀블러와 꽃 중 어느 쪽이 더 거칠게 잘렸는지</b>도 비교합니다.</li>
+          <li>2)의 결과 파일(2장)을 저장해 둡니다. 실습 6에서 Adobe 결과와 나란히 비교합니다.</li>
+        </ul>
+        <div class="linklist">
+          <a href="files/lesson6/텀블러.jpg" download>텀블러.jpg ⬇</a>
+          <a href="files/lesson6/꽃사진.jpg" download>꽃사진.jpg ⬇</a>
+        </div>
+        <div class="callout warn"><div class="k">두 장을 쓰는 이유</div>텀블러처럼 윤곽이 단순하면 Claude만으로도 깔끔하게 나올 수 있습니다. <b>꽃 사진은 가는 줄기와 솜털이 많아</b> 윤곽 처리의 차이가 크게 드러납니다. 두 결과를 나란히 비교해 보세요.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="period" id="s9">
+    <div class="period-head"><h2>Adobe 커넥터 — 윤곽을 정밀하게 따는 편집</h2></div>
+
+    <div class="block">
+      <p>이미 있는 사진·영상을 정밀하게 다듬을 때는 <b>Adobe 커넥터</b>를 연결합니다. 말로 시키면 Claude가 Adobe의 편집 도구를 불러서 처리합니다.</p>
+      <h3>Adobe 커넥터와 Claude Design, 뭐가 다른가</h3>
+      <div class="table-wrap">
+        <table>
+          <tr><th></th><th>Adobe 커넥터</th><th>Claude Design</th></tr>
+          <tr><td>입력 대상</td><td><b>기존에 있는</b> 사진·영상 파일</td><td><b>처음부터 새로</b> 만드는 디자인</td></tr>
+          <tr><td>작업 성격</td><td>보정·리사이즈·배경 제거 등 편집·가공</td><td>프레젠테이션·랜딩페이지 등 창작</td></tr>
+          <tr><td>결과물</td><td>이미지·영상 파일(jpg, mp4 등)</td><td>HTML·PDF·PPTX 등</td></tr>
+          <tr><td>예시</td><td>프로필 사진 보정, 인스타용 리사이즈</td><td>웹사이트 목업, PPT 슬라이드</td></tr>
+        </table>
+      </div>
+      <div class="callout tip"><div class="k">한 문장으로</div>이미 있는 사진을 정밀하게 다듬고 싶으면 <b>Adobe 커넥터</b>, 없던 걸 처음부터 만들고 싶으면 <b>Claude Design</b>입니다.</div>
+    </div>
+
+    <div class="block">
+      <h3>연결하는 법</h3>
+      <p>설정에서 Adobe 커넥터를 찾아 연결합니다. Adobe 계정으로 로그인하거나 게스트로 계속할 수 있고, 연결 뒤에는 읽기 전용 도구는 항상 허용, 쓰기·삭제는 확인 후 허용하는 식으로 권한을 정합니다.</p>
+      <p class="muted">설치 후 새 대화에서 "Adobe로 뭘 할 수 있어?"라고 물어보면 시작할 수 있습니다. 메뉴 이름·세부 한도는 화면마다 달라질 수 있으니, 실습 전에 현재 화면 기준으로 한 번 확인하세요.</p>
+      <div class="callout warn"><div class="k">알아둘 점</div>
+        <ul class="plain">
+          <li>회사·학교의 <b>Team·Enterprise 계정</b>은 관리자가 외부 커넥터를 허용해야 하고, 교육용(EDU) 계정은 지원되지 않는다고 안내돼 있습니다.</li>
+          <li>영어에 맞춰 만들어져 있어서, 한국어로 시킬 때는 <b>원하는 결과를 구체적으로</b> 말할수록 정확합니다.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="block">
+      <h3>사진을 올리고 시키는 법</h3>
+      <p>사진을 대화에 첨부하고 지시를 적습니다. 요청이 애매하면 엉뚱한 도구를 고를 수 있으니, <b>"Adobe 도구로"</b>라고 밝혀 주면 좋습니다.</p>
+      <div class="callout action"><div class="k">파일 선택 창이 뜰 때</div>환경에 따라 Adobe의 <b>파일 선택 창</b>이 뜨는 경우가 있습니다. 창에서 사진을 고르면 "File added" 표시가 나오고, 입력창에 <i>Files selected. Please continue.</i>가 자동으로 채워집니다. 문장 내용을 읽어 본 뒤 Enter로 보내면 이어서 작업합니다. 화면 아래의 빨간 주의 문구는 도구가 입력창을 채울 때 나오는 일반 안내입니다.</div>
+    </div>
+
+    <div class="block">
+      <h3>자주 쓰는 지시 — 그대로 말하면 됩니다</h3>
+      <div class="cards">
+        <div class="card"><div class="k">보정·색상 <span class="muted">(Claude만으로도 가능)</span></div><div class="v">"밝기랑 대비 좀 자연스럽게 올려줘" · "색온도를 더 따뜻하게" · "채도를 살짝 낮춰서 톤 다운"</div></div>
+        <div class="card"><div class="k">크롭·구도 <span class="muted">(Claude만으로도 가능)</span></div><div class="v">"정사각형으로 잘라줘, 인물 얼굴 중심으로" · "기울어졌는데 수평 맞춰줘"</div></div>
+        <div class="card"><div class="k">배경 <span class="muted">(Adobe가 유리)</span></div><div class="v">"배경 지우고 투명 배경으로" · "제품 배경색을 흰색에서 파스텔 민트로"</div></div>
+        <div class="card"><div class="k">스타일·효과 <span class="muted">(Adobe가 유리)</span></div><div class="v">"배경만 흐릿하게 아웃포커스" · "필름 그레인 느낌 노이즈 추가"</div></div>
+      </div>
+      <p class="muted">Adobe의 모든 기능이 들어 있는 것은 아닙니다. 사진 보정 외에 문서(InDesign)·영상·벡터 작업도 같은 방식으로 시킬 수 있지만, 아직 쓸 수 없는 기능도 있습니다.</p>
+    </div>
+
+    <div class="lab">
+      <div class="lab-head"><span class="lab-no">실습 6</span><h3>같은 사진, Adobe로 다시 해 보기</h3></div>
+      <div class="lab-body">
+        <div class="callout tip"><div class="k">첨부 — 새 대화(Adobe 커넥터)에서 같은 사진 2장</div><b>새 대화</b>를 열고 Adobe 커넥터를 켠 뒤, <b>실습 5에서 쓴 같은 사진 2장</b>을 다시 첨부하세요.</div>
+        <p>실습 5에서 쓴 <b>같은 사진 2장</b>으로 같은 작업을 Adobe 커넥터로 시킵니다.</p>
+        <div class="prompt"><div class="pt">Adobe로 배경 지우기<button class="copy" type="button">복사</button></div><pre>Adobe 도구로, 두 사진 각각에서 가운데 피사체(텀블러, 꽃다발)만 남기고
+나머지는 다 지워서 투명 배경으로 만들어줘. 결과는 사진마다 따로 줘.</pre></div>
+        <ul class="check">
+          <li>답변에 <b>Adobe 도구를 썼다</b>는 내용이 나오는지 확인합니다. 안 나오면 "지금 Adobe 도구로 한 거야?"라고 물어봅니다.</li>
+          <li>실습 5의 2) 결과와 사진별로 <b>나란히 놓고 확대</b>해서(특히 꽃 사진), 윤곽이 끊긴 곳·흩어진 조각·가는 부분이 어떻게 다른지 비교합니다.</li>
+          <li>"이런 작업은 Claude만으로 / 이런 작업은 Adobe로"를 한 줄로 적어 봅니다.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="block">
+      <h3>내 업무라면?</h3>
+      <div class="table-wrap">
+        <table>
+          <tr><th>직무</th><th>이렇게</th></tr>
+          <tr><td><b>마케팅</b></td><td>캠페인 무드컷·SNS 카드뉴스 세트. 공통 규칙 프롬프트를 캠페인 단위로 재사용</td></tr>
+          <tr><td><b>영업</b></td><td>제안서 표지·도식. 고객사 산업에 맞는 컨셉컷을 30분 만에</td></tr>
+          <tr><td><b>기획·PM</b></td><td>화면 흐름도·서비스 설명 그림. 도형 중심은 Claude가 직접</td></tr>
+          <tr><td><b>인사·총무</b></td><td>사내 공지·행사 포스터·교육자료 표지. Claude Design만으로도 대부분 해결</td></tr>
+          <tr><td><b>CS</b></td><td>안내 이미지·FAQ 도식. 글로 설명하던 걸 그림 한 장으로</td></tr>
+          <tr><td><b>재무·회계</b></td><td>보고용 차트는 데이터로(3회차). 표지·구분 페이지만 이쪽</td></tr>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="solo" id="solo">
+    <div class="solo-head">
+      <div class="tag">개인 실습 — 오늘 혼자 해보기</div>
+      <h3>겨울 메뉴 포스터, 끝까지 혼자 만들기</h3>
+    </div>
+    <div class="solo-body">
+      <p>당신은 동네 카페 "카페 소담" 홍대점의 디자인 담당입니다. 겨울 메뉴 출시 포스터를 맡았는데, 요청서·사장님 카톡·가격표의 내용이 조금씩 다릅니다. <b>포스터에 들어갈 글자를 확정하고, 기준표로 톤 시안을 검수해 톤을 정하고 비주얼을 만들고, Claude Design으로 포스터를 완성한 뒤 늦게 들어온 요청까지 처리</b>하는 것까지 혼자 끝내는 실습입니다. 프롬프트는 주지 않습니다 — 지시는 직접 설계하세요.</p>
+
+      <div class="linklist"><a href="files/lesson6/6회차_겨울포스터_개인실습.zip" download>6회차_겨울포스터_개인실습.zip ⬇</a></div>
+
+      <div class="callout tip">
+        <div class="k">이 실습은 3단계로 잠겨 있습니다</div>
+        zip을 풀면 <b>1단계 폴더만 열려 있고</b>, 2·3단계는 비밀번호가 걸린 zip입니다. <b>2단계 비밀번호 = 1단계 정답 숫자, 3단계 비밀번호 = 2단계 정답 숫자</b>(숫자만, 쉼표·"원" 없이). 숫자가 1이라도 틀리면 다음 단계가 열리지 않습니다 — 안 열리면 Claude에게 다시 확인을 시키세요. 먼저 <code>먼저_읽어주세요.txt</code>와 <code>미션안내_1단계.txt</code>를 읽고 시작하세요.
+      </div>
+      <div class="callout warn">
+        <div class="k">시작 전에</div>
+        이 실습은 그린컵이 아닌 다른 가게 상황입니다. <b>새 대화</b>에서 진행하고, 실습 파일은 <b>대화창에 첨부</b>하세요.<br>
+        Claude에게 잠긴 zip을 그대로 주면 열지 못합니다. <b>직접 풀어서 폴더 안 파일로</b> 주세요. zip 안의 파일 "이름"은 비밀번호 없이도 보이지만 내용은 안 열리는 게 정상입니다. 앞 단계 폴더와 결과물은 지우지 마세요 — 뒤 단계에서 다시 씁니다.<br>
+        <b>미션안내·팀장 메신저 같은 안내 파일은 읽고 이해하는 용도</b>입니다. 통째로 첨부해 "이대로 해줘"라고 하지 말고, 거기서 찾은 조건을 정리해 지시문을 직접 쓰세요.
+      </div>
+
+      <h4>1단계 — 포스터에 들어갈 글자 확정하기</h4>
+      <p class="muted">저장할 결과물: <code>1단계_포스터문구_확정표.xlsx</code></p>
+      <ul class="checklist" data-solo-checklist="l6-stage1">
+        <li><label><input type="checkbox"><span>자료를 전부 읽고, 내용이 다른 곳을 먼저 찾아 목록으로 봤다</span></label></li>
+        <li><label><input type="checkbox"><span>팀장 메신저의 기준대로 메뉴·가격·출시일을 하나씩 확정했다</span></label></li>
+        <li><label><input type="checkbox"><span>확정한 항목마다 근거 자료를, 버린 내용마다 이유를 적었다</span></label></li>
+        <li><label><input type="checkbox"><span>브랜드 가이드의 가격 표기·글자 규칙을 확정표에 반영했다</span></label></li>
+        <li><label><input type="checkbox"><span>AI 답만 믿지 않고 가격 합계를 직접 더해 검산했다</span></label></li>
+      </ul>
+
+      <h4>2단계 — 톤을 정하고 비주얼 두 장 만들기</h4>
+      <p class="muted">입력: 1단계 결과물 / 저장할 결과물: <code>2단계_비주얼_정사각형.png</code>, <code>2단계_비주얼_세로.png</code></p>
+      <ul class="checklist" data-solo-checklist="l6-stage2">
+        <li><label><input type="checkbox"><span>톤 기준을 한 줄씩 확인하며 시안을 하나씩 검수했다</span></label></li>
+        <li><label><input type="checkbox"><span>시안표의 비고 칸을 전부 읽고, 뺀 시안은 이유를 말할 수 있다</span></label></li>
+        <li><label><input type="checkbox"><span>고른 시안과 고른 이유를 대화에 정리해 두었다</span></label></li>
+        <li><label><input type="checkbox"><span>6요소 프롬프트를 판형별로 쓰고, 이미지 안에 글자가 없는지 확인했다</span></label></li>
+        <li><label><input type="checkbox"><span>AI 답만 믿지 않고 통과한 시안의 견적을 직접 더해 검산했다</span></label></li>
+      </ul>
+
+      <h4>3단계 — 포스터 완성하고 늦게 온 요청 처리하기</h4>
+      <p class="muted">입력: 1·2단계 결과물 / 저장할 결과물: <code>3단계_포스터_정사각형.png</code>, <code>3단계_포스터_세로.png</code></p>
+      <ul class="checklist" data-solo-checklist="l6-stage3">
+        <li><label><input type="checkbox"><span>포스터 글자가 1단계 확정표 문구와 똑같은지 대조했다</span></label></li>
+        <li><label><input type="checkbox"><span>요청을 "이미 정해진 변경 / 가이드로 판단할 것 / 사장님이 정할 것"으로 나눴다</span></label></li>
+        <li><label><input type="checkbox"><span>사장님이 정할 것은 결론 없이 선택지만 적었다</span></label></li>
+        <li><label><input type="checkbox"><span>수정 사항을 포스터 두 장에 모두 반영했다</span></label></li>
+        <li><label><input type="checkbox"><span>AI 답만 믿지 않고 바뀌지 않아야 할 가격이 그대로인지 확인했다</span></label></li>
+      </ul>
+
+      <div class="callout warn">
+        <div class="k">제출 전</div>
+        위 체크리스트를 전부 확인한 뒤에만 공유폴더에 업로드하세요.
+      </div>
+    </div>
+  </section>
+
+  <section class="period" id="home">
+    <div class="period-head"><h2>집에서 해보기 — 나만의 벤치마크 3장</h2></div>
+
+    <div class="block">
+      <p>인터넷 순위는 몇 달마다 바뀌고, 1등 모델이 내 업무에서도 1등이란 보장은 없습니다. <b>내 업무를 대표하는 고정 프롬프트 3개</b>를 정해두면, 새 도구가 나올 때마다 10분 만에 판단이 섭니다.</p>
+      <div class="table-wrap">
+        <table>
+          <tr><th>#</th><th>어떤 것으로</th><th>그린컵이라면</th></tr>
+          <tr><td>1</td><td>제일 자주 쓰는 주력 컷</td><td>흰 배경 위 텀블러 제품컷</td></tr>
+          <tr><td>2</td><td>사람이 들어간 장면</td><td>텀블러를 든 손, 카페 테이블</td></tr>
+          <tr><td>3</td><td>한글 글자가 들어간 것</td><td>"데일리 텀블러 신제품" 배너</td></tr>
+        </table>
+      </div>
+      <div class="callout warn"><div class="k">꼭 넣을 것</div>3번(한글 글자)을 빼먹지 마세요. 도구별 실력 차이가 가장 크게 벌어지는 지점이고, 실무에서 제일 자주 발목 잡힙니다. 채점은 <b>① 지시대로 나왔나 ② 손·얼굴·글자가 멀쩡한가 ③ 여러 장의 톤이 일관되나</b> 세 가지만 봅니다.</div>
+    </div>
+
+    <div class="lab" id="homelab">
+      <div class="lab-head"><span class="lab-no">집에서</span><h3>나만의 벤치마크 3장 만들기</h3></div>
+      <div class="lab-body">
+        <p>수업이 끝난 뒤 집에서 혼자 해 봅니다. 고정 프롬프트 3개를 적고, 쓰는 이미지 도구에 그대로 넣어 ○/△/✕로 채점합니다. 하나는 반드시 한글 글자가 들어가게 만듭니다. 아래 표에 바로 입력하세요(이 화면을 닫기 전까지 내용이 남습니다).</p>
+        <div class="callout tip"><div class="k">첨부 — 이미지 도구에서 진행 (Claude 아님)</div>쓰는 이미지 도구(ChatGPT·Gemini 등)의 <b>새 대화</b>에서 프롬프트 3개를 넣습니다. 올릴 파일은 없습니다.</div>
+        <h4>① 내 고정 프롬프트 3개</h4>
+        <div class="table-wrap">
+          <table>
+            <tr><th>#</th><th>용도</th><th>내 프롬프트 (그대로 붙여넣을 문장)</th></tr>
+            <tr><td>1</td><td>제일 자주 쓰는 주력 컷</td><td><input type="text" data-save="bm-p1" placeholder="예: 흰 배경 위 민트색 텀블러 제품컷" style="width:100%;min-width:120px;font:inherit;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:6px 8px"></td></tr>
+            <tr><td>2</td><td>사람이 들어간 장면</td><td><input type="text" data-save="bm-p2" placeholder="예: 텀블러를 든 손, 카페 테이블" style="width:100%;min-width:120px;font:inherit;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:6px 8px"></td></tr>
+            <tr><td>3</td><td><b>한글 글자</b>가 들어간 것</td><td><input type="text" data-save="bm-p3" placeholder="예: '데일리 텀블러 신제품' 배너" style="width:100%;min-width:120px;font:inherit;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:6px 8px"></td></tr>
+          </table>
+        </div>
+        <h4>② 채점표 (도구 이름을 적고 ○ 좋음 / △ 아쉬움 / ✕ 실패)</h4>
+        <div class="table-wrap">
+          <table>
+            <tr><th>기준</th><th><input type="text" data-save="bm-tool0" placeholder="도구 A" style="width:100%;min-width:120px;font:inherit;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:6px 8px"></th><th><input type="text" data-save="bm-tool1" placeholder="도구 B" style="width:100%;min-width:120px;font:inherit;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:6px 8px"></th><th><input type="text" data-save="bm-tool2" placeholder="도구 C" style="width:100%;min-width:120px;font:inherit;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:6px 8px"></th></tr>
+          <tr><td>① 지시대로 나왔나</td><td><select data-save="bm-s0" style="font:inherit;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:6px 8px"><option value="">선택</option><option>○</option><option>△</option><option>✕</option></select></td><td><select data-save="bm-s1" style="font:inherit;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:6px 8px"><option value="">선택</option><option>○</option><option>△</option><option>✕</option></select></td><td><select data-save="bm-s2" style="font:inherit;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:6px 8px"><option value="">선택</option><option>○</option><option>△</option><option>✕</option></select></td></tr>
+          <tr><td>② 손·얼굴·글자가 멀쩡한가</td><td><select data-save="bm-s3" style="font:inherit;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:6px 8px"><option value="">선택</option><option>○</option><option>△</option><option>✕</option></select></td><td><select data-save="bm-s4" style="font:inherit;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:6px 8px"><option value="">선택</option><option>○</option><option>△</option><option>✕</option></select></td><td><select data-save="bm-s5" style="font:inherit;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:6px 8px"><option value="">선택</option><option>○</option><option>△</option><option>✕</option></select></td></tr>
+          <tr><td>③ 3장의 톤이 일관되나</td><td><select data-save="bm-s6" style="font:inherit;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:6px 8px"><option value="">선택</option><option>○</option><option>△</option><option>✕</option></select></td><td><select data-save="bm-s7" style="font:inherit;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:6px 8px"><option value="">선택</option><option>○</option><option>△</option><option>✕</option></select></td><td><select data-save="bm-s8" style="font:inherit;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:6px 8px"><option value="">선택</option><option>○</option><option>△</option><option>✕</option></select></td></tr>
+          </table>
+        </div>
+        <h4>③ 오늘의 결론</h4>
+        <div class="table-wrap">
+          <table>
+            <tr><td>내 업무에 제일 잘 맞는 도구</td><td><input type="text" data-save="bm-best" style="width:100%;min-width:120px;font:inherit;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:6px 8px"></td></tr>
+            <tr><td>못하는 것 (사람이 맡을 부분)</td><td><input type="text" data-save="bm-gap" style="width:100%;min-width:120px;font:inherit;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:6px 8px"></td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>AI 에이전트 과정 · Agent1 · 6회차</footer>
+</div>
+
+<script>
+  document.querySelectorAll('.prompt').forEach(function(box){
+    var btn = box.querySelector('.copy');
+    var pre = box.querySelector('pre');
+    if(!btn || !pre) return;
+    btn.addEventListener('click', function(){
+      var text = pre.innerText;
+      var done = function(){ btn.textContent = '복사됨'; setTimeout(function(){ btn.textContent = '복사'; }, 1500); };
+      var fallback = function(){
+        var ok = false;
+        try{
+          var ta = document.createElement('textarea');
+          ta.value = text; ta.setAttribute('readonly', '');
+          ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;';
+          document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, text.length);
+          ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+        }catch(e){ ok = false; }
+        if(ok){ done(); return; }
+        var r = document.createRange(); r.selectNodeContents(pre);
+        var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+        btn.textContent = '선택됨 — Ctrl+C';
+        setTimeout(function(){ btn.textContent = '복사'; }, 2500);
+      };
+      try{
+        if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(done, fallback); }
+        else { fallback(); }
+      }catch(e){ fallback(); }
+    });
+  });
+
+  document.querySelectorAll('[data-save]').forEach(function(el){
+    var key = 'lesson6:' + el.getAttribute('data-save');
+    try{ var v = sessionStorage.getItem(key); if(v !== null) el.value = v; }catch(e){}
+    el.addEventListener('input', function(){ try{ sessionStorage.setItem(key, el.value); }catch(e){} });
+    el.addEventListener('change', function(){ try{ sessionStorage.setItem(key, el.value); }catch(e){} });
+  });
+
+  document.querySelectorAll('[data-solo-checklist]').forEach(function(list){
+    var key = 'checklist:' + list.getAttribute('data-solo-checklist');
+    var boxes = list.querySelectorAll('input[type="checkbox"]');
+    var load = function(){
+      try{
+        var saved = JSON.parse(localStorage.getItem(key) || '[]');
+        boxes.forEach(function(box, i){ box.checked = !!saved[i]; });
+      }catch(e){}
+    };
+    var save = function(){
+      try{
+        localStorage.setItem(key, JSON.stringify(Array.prototype.map.call(boxes, function(b){ return b.checked; })));
+      }catch(e){}
+    };
+    load();
+    boxes.forEach(function(box){ box.addEventListener('change', save); });
+  });
+</script>
+
+</body></html>
