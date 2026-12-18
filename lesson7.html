@@ -1,0 +1,584 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>7회차 — Cowork에서 Claude Code로</title>
+<style>
+  :root{
+    --bg:#F6F7FA;--surface:#FFFFFF;--surface-2:#EEF1F7;--text:#1B2130;--text-muted:#5B6475;
+    --border:#E1E5EC;--accent:#3652D6;--accent-ink:#22348F;--accent-soft:#E8ECFC;
+    --warn:#9A5B12;--warn-soft:#FBEFDB;--warn-border:#EFD3A3;
+    --good:#1D7A4C;--good-soft:#E4F5EC;--bad:#C0392B;--bad-soft:#FCEDEB;--code-bg:#F1F3F8;
+    color-scheme:light;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --bg:#12151C;--surface:#1A1E27;--surface-2:#20242F;--text:#E8EAF0;--text-muted:#9BA3B4;
+      --border:#2B303C;--accent:#8DA0FF;--accent-ink:#C4CFFF;--accent-soft:#242C4C;
+      --warn:#E8B369;--warn-soft:#3A2C14;--warn-border:#5B441F;--good:#7BD3A6;--good-soft:#153627;
+      --bad:#F08A7E;--bad-soft:#3A1E1B;--code-bg:#161A22;
+      color-scheme:dark;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#12151C;--surface:#1A1E27;--surface-2:#20242F;--text:#E8EAF0;--text-muted:#9BA3B4;
+    --border:#2B303C;--accent:#8DA0FF;--accent-ink:#C4CFFF;--accent-soft:#242C4C;
+    --warn:#E8B369;--warn-soft:#3A2C14;--warn-border:#5B441F;--good:#7BD3A6;--good-soft:#153627;
+    --bad:#F08A7E;--bad-soft:#3A1E1B;--code-bg:#161A22;
+    color-scheme:dark;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;background:var(--bg);color:var(--text);
+    font-family:"Noto Sans KR","Pretendard",-apple-system,sans-serif;
+    font-size:17px;line-height:1.65;
+    padding-inline:20px;
+    padding-block:max(24px, env(safe-area-inset-top,0px)) 64px;
+  }
+  h1,h2,h3,h4{font-family:"IBM Plex Sans KR","Noto Sans KR",sans-serif;text-wrap:balance;margin:0;}
+  .wrap{max-width:880px;margin:0 auto;}
+  header.top{padding-block:28px 20px;border-bottom:1px solid var(--border);margin-bottom:8px;}
+  .eyebrow{display:inline-block;font-size:14px;font-weight:700;letter-spacing:.06em;color:var(--accent-ink);background:var(--accent-soft);padding:4px 10px;border-radius:999px;margin-bottom:12px;}
+  header.top h1{font-size:clamp(28px,5vw,38px);font-weight:800;}
+  header.top .sub{color:var(--text-muted);font-size:16px;margin-top:8px;}
+  nav.jump{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;display:flex;gap:8px;padding-block:10px;background:var(--bg);overflow-x:auto;margin-bottom:8px;}
+  nav.jump a{flex:0 0 auto;font-size:15px;font-weight:600;color:var(--text-muted);text-decoration:none;padding:7px 14px;border-radius:999px;border:1px solid var(--border);background:var(--surface);white-space:nowrap;}
+  nav.jump a:hover,nav.jump a:focus-visible{color:var(--accent-ink);border-color:var(--accent);outline:none;}
+  section.period{padding-block:36px;}
+  section.period + section.period{border-top:1px solid var(--border);}
+  .period-head{margin-bottom:22px;}
+  .period-head h2{font-size:26px;font-weight:800;}
+  .block{margin-block:22px;}
+  .block h3{font-size:19px;font-weight:700;margin-bottom:10px;}
+  .block h4{font-size:16.5px;font-weight:700;margin:16px 0 8px;}
+  .block p{margin:0 0 8px;}
+  .muted{color:var(--text-muted);font-size:15.5px;}
+  .flow{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch;justify-content:center;margin-block:14px;}
+  .flow-step{flex:1 1 150px;max-width:210px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px 12px;text-align:center;}
+  .flow-step.hl{background:var(--accent-soft);border-color:color-mix(in srgb, var(--accent) 35%, var(--border));}
+  .flow-num{font-size:24px;font-weight:800;color:var(--accent-ink);margin-bottom:6px;}
+  .flow-t{font-size:15.5px;font-weight:700;margin-bottom:4px;}
+  .flow-d{font-size:13.5px;color:var(--text-muted);}
+  .flow-arrow{display:flex;align-items:center;font-size:18px;color:var(--text-muted);flex:0 0 auto;}
+  @media (max-width:560px){.flow{flex-direction:column;align-items:center;}.flow-step{max-width:none;width:100%;}.flow-arrow{transform:rotate(90deg);}}
+
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 16px;}
+  .card .k{font-size:15px;font-weight:700;color:var(--accent-ink);margin-bottom:4px;}
+  .card .v{font-size:15px;color:var(--text-muted);}
+  table{width:100%;border-collapse:collapse;font-size:15.5px;}
+  th,td{padding:8px 10px;text-align:left;vertical-align:top;}
+  th{background:var(--surface-2);font-weight:700;white-space:nowrap;}
+  .table-wrap{overflow-x:auto;border-radius:10px;border:1px solid var(--border);background:var(--surface);margin-block:10px;}
+  .table-wrap th,.table-wrap td{border-bottom:1px solid var(--border);}
+  .table-wrap tr:last-child td{border-bottom:none;}
+  .callout{border-radius:12px;padding:14px 18px;font-size:15.5px;margin-block:14px;border:1px solid var(--border);background:var(--surface);}
+  .callout .k{font-weight:800;font-size:14.5px;margin-bottom:4px;color:var(--accent-ink);}
+  .callout.tip{background:var(--accent-soft);border-color:color-mix(in srgb, var(--accent) 25%, var(--border));}
+  .callout.warn{background:var(--warn-soft);border-color:var(--warn-border);}
+  .callout.warn .k{color:var(--warn);}
+  .callout.action{background:var(--good-soft);border-color:color-mix(in srgb, var(--good) 35%, var(--border));}
+  .callout.action .k{color:var(--good);}
+  .prompt{position:relative;margin:10px 0;border:1px solid color-mix(in srgb, var(--accent) 30%, var(--border));border-radius:10px;background:var(--surface);}
+  .prompt .pt{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 8px 6px 14px;border-bottom:1px solid var(--border);font-size:13px;font-weight:700;color:var(--accent-ink);}
+  .prompt pre{margin:0;padding:12px 14px;font:15px/1.65 "Noto Sans KR",sans-serif;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;}
+  .copy{font:600 13px "Noto Sans KR",sans-serif;color:var(--accent-ink);background:var(--accent-soft);border:1px solid transparent;border-radius:8px;padding:4px 10px;cursor:pointer;}
+  .copy:hover{border-color:var(--accent);}
+  .copy:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+  .lab{margin-block:24px;border-radius:16px;border:1px solid color-mix(in srgb, var(--good) 40%, var(--border));background:var(--surface);overflow:hidden;}
+  .lab-head{background:var(--good-soft);padding:12px 18px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;}
+  .lab-no{font-size:13px;font-weight:800;letter-spacing:.06em;color:var(--good);}
+  .lab-head h3{font-size:19px;font-weight:800;}
+  .lab-body{padding:14px 18px 18px;}
+  .lab-body > p{margin:0 0 8px;}
+  .check{list-style:none;margin:8px 0;padding:0;}
+  .check li{position:relative;padding-left:26px;margin-block:6px;font-size:15.5px;}
+  .check li::before{content:"✓";position:absolute;left:4px;top:0;color:var(--good);font-weight:800;}
+  .linklist{display:flex;flex-wrap:wrap;gap:8px;margin-block:10px;}
+  .linklist span{font-size:14px;font-weight:600;color:var(--accent-ink);background:var(--accent-soft);padding:6px 12px;border-radius:999px;font-family:"IBM Plex Mono",ui-monospace,monospace;}
+  .linklist a{font-size:14px;font-weight:600;color:var(--accent-ink);background:var(--accent-soft);padding:6px 12px;border-radius:999px;font-family:"IBM Plex Mono",ui-monospace,monospace;text-decoration:none;border:1px solid transparent;}
+  .linklist a:hover,.linklist a:focus-visible{border-color:var(--accent);outline:none;}
+  ul.plain,ol.plain{margin:6px 0;padding-left:20px;}
+  ul.plain li,ol.plain li{margin-block:5px;font-size:15.5px;}
+  code{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:.9em;background:var(--code-bg);padding:1px 5px;border-radius:5px;}
+  .faq{border:1px solid var(--border);border-radius:12px;background:var(--surface);margin-block:8px;}
+  .faq summary{cursor:pointer;padding:12px 16px;font-weight:700;font-size:15.5px;}
+  .faq summary:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;border-radius:12px;}
+  .faq div{padding:0 16px 14px;font-size:15.5px;color:var(--text-muted);}
+  .solo{margin-block:32px;border-radius:16px;border:2px solid color-mix(in srgb, var(--warn) 45%, var(--border));background:var(--surface);overflow:hidden;}
+  .solo-head{background:var(--warn-soft);padding:14px 18px;}
+  .solo-head .tag{font-size:13px;font-weight:800;letter-spacing:.06em;color:var(--warn);}
+  .solo-head h3{font-size:21px;font-weight:800;margin-top:4px;}
+  .solo-body{padding:16px 18px 20px;}
+  .solo-body h4{font-size:16.5px;font-weight:700;margin:18px 0 8px;}
+  .checklist{list-style:none;margin:8px 0;padding:0;}
+  .checklist li{margin-block:4px;}
+  .checklist label{display:flex;align-items:flex-start;gap:10px;padding:9px 10px;border-radius:9px;cursor:pointer;font-size:15.5px;border:1px solid transparent;}
+  .checklist label:hover{background:var(--surface-2);}
+  .checklist input[type="checkbox"]{width:19px;height:19px;flex:0 0 auto;margin-top:1px;accent-color:var(--good);cursor:pointer;}
+  .checklist input[type="checkbox"]:checked ~ span{color:var(--text-muted);text-decoration:line-through;}
+  .checklist label:has(input:checked){background:var(--good-soft);border-color:color-mix(in srgb, var(--good) 30%, var(--border));}
+  footer{margin-top:40px;padding-top:20px;border-top:1px solid var(--border);color:var(--text-muted);font-size:14.5px;}
+  @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;}}
+  html{scroll-behavior:smooth;}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=IBM+Plex+Sans+KR:wght@600;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+
+<a href="index.html" style="position:fixed;top:12px;left:12px;z-index:50;font:600 13px 'Noto Sans KR',sans-serif;color:var(--accent-ink);background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:6px 14px;text-decoration:none;box-shadow:0 1px 4px rgba(0,0,0,.12);">← 전체 커리큘럼</a>
+<div class="wrap">
+  <header class="top">
+    <span class="eyebrow">AI 에이전트 과정 · Agent1</span>
+    <h1>7회차 — 폴더를 연결해서 일하기: Cowork에서 Claude Code로</h1>
+    <p class="sub">파일을 하나씩 올리던 웹 방식에서 벗어나, 데스크톱 앱에 내 컴퓨터 폴더를 연결해 정리·합치기·비교까지 맡기는 법</p>
+  </header>
+
+  <nav class="jump" aria-label="섹션 이동">
+    <a href="#p1">웹에서 앱으로</a>
+    <a href="#lab1">실습 1~4: Cowork</a>
+    <a href="#p2">Claude Code</a>
+    <a href="#lab5">실습 5~8: Code</a>
+    <a href="#p3">Cowork와 Code 비교</a>
+    <a href="#lab9">실습 9: 삭제 비교</a>
+    <a href="#solo">개인 실습</a>
+  </nav>
+
+  <!-- 앞부분: 웹에서 앱으로 + Cowork -->
+  <section class="period" id="p1">
+    <div class="period-head"><h2>웹에서 앱으로 — 폴더를 연결해서 일하기</h2></div>
+
+    <div class="block">
+      <h3>지금까지와 뭐가 다른가</h3>
+      <p>지금까지는 웹에서 파일을 하나씩 골라 채팅창에 올리고, 결과가 나오면 다시 내려받아 폴더로 옮겼습니다. 파일이 몇십 개면 올리고 옮기는 일부터가 작업입니다. <b>데스크톱 앱</b>은 내 컴퓨터의 폴더를 연결해서, 그 안의 파일을 Claude가 직접 읽고 쓰게 합니다.</p>
+      <div class="table-wrap">
+        <table>
+          <tr><th></th><th>지금까지 (웹)</th><th>오늘부터 (데스크톱 앱)</th></tr>
+          <tr><td><b>파일 넘기기</b></td><td>파일을 하나씩 골라 대화창에 올림</td><td>폴더를 연결하면 안의 파일을 Claude가 직접 읽음</td></tr>
+          <tr><td><b>결과 받기</b></td><td>내려받아서 내가 폴더에 옮김</td><td>연결한 폴더 안에 바로 저장됨</td></tr>
+          <tr><td><b>파일이 많을 때</b></td><td>올리는 일부터가 작업</td><td>폴더가 지저분해도, 몇십 개여도 그대로 맡김</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="block">
+      <h4>준비 — 데스크톱 앱 설치하고 로그인</h4>
+      <div class="flow">
+        <div class="flow-step"><div class="flow-num">①</div><div class="flow-t">앱 설치</div><div class="flow-d"><a href="https://claude.ai/download">claude.ai/download</a>에서 내 컴퓨터(윈도우·맥)에 맞는 앱 받기</div></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><div class="flow-num">②</div><div class="flow-t">로그인</div><div class="flow-d">웹에서 쓰던 계정 그대로</div></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step hl"><div class="flow-num">③</div><div class="flow-t">새 대화 열기</div><div class="flow-d">입력창이 보이면 준비 완료</div></div>
+      </div>
+      <ul class="check"><li>데스크톱 앱이 설치되어 있고 로그인되어 있다</li><li>새 대화의 입력창이 보인다</li></ul>
+      <div class="callout tip">
+        <div class="k">폴더를 연결하면 Claude가 알아서 Cowork 방식으로 일합니다</div>
+        앱에서 작업할 폴더를 연결하면, Claude가 그 폴더 안 파일을 직접 보면서 일합니다. 이 방식을 <b>Cowork</b>라고 부릅니다. 따로 메뉴를 옮겨 다닐 필요 없이, 폴더만 연결하면 됩니다.
+      </div>
+      <div class="callout warn">
+        <div class="k">주의</div>
+        Cowork는 연결한 폴더 <b>안의 파일만</b> 다룹니다. 폴더 밖은 손대지 못합니다. 그리고 파일을 바꿀 때 따로 확인을 묻지 않고 <b>자동으로 바꿉니다.</b> 중요한 원본 파일이 섞인 폴더를 통째로 맡기기 전엔 복사본을 만들고, "원본은 건드리지 말고" 같은 규칙을 꼭 말해두세요.
+      </div>
+    </div>
+
+    <div class="block">
+      <p>그린컵 담당자의 컴퓨터에는 여름 프로모션을 준비하다 보니 사진·영수증·메모가 뒤죽박죽 쌓인 폴더 하나가 생겼습니다. 이 폴더를 Claude에게 통째로 맡겨봅니다.</p>
+      <h4>준비물 — 그린컵_실습 폴더</h4>
+      <div class="linklist">
+        <a href="files/lesson7/IMG_20260603.jpg" download>IMG_20260603.jpg ⬇</a>
+        <a href="files/lesson7/scan001.pdf" download>scan001.pdf ⬇</a>
+        <a href="files/lesson7/회의메모_수정_진짜최종.txt" download>회의메모_수정_진짜최종.txt ⬇</a>
+        <a href="files/lesson7/카드결제내역_6월.xlsx" download>카드결제내역_6월.xlsx ⬇</a>
+        <a href="files/lesson7/스크린샷_2026-06-15.png" download>스크린샷 2026-06-15.png ⬇</a>
+        <a href="files/lesson7/제품사진1.jpg" download>제품사진1.jpg ⬇</a>
+        <a href="files/lesson7/제품사진2.jpg" download>제품사진2.jpg ⬇</a>
+        <a href="files/lesson7/영수증_스캔.pdf" download>영수증_스캔.pdf ⬇</a>
+      </div>
+      <div class="callout tip"><div class="k">준비 — 파일을 한 폴더에 모아 두기</div>위 준비물을 <b>그린컵_실습 폴더 하나</b>에 모아 두세요. 첨부하는 파일은 없고, 다음 실습에서 이 폴더를 앱에 연결합니다. 정리를 시작하기 전에 이 폴더를 <b>통째로 복사해서 "그린컵_실습_복사본"</b>으로도 한 벌 만들어 두세요. 뒤에서 Claude Code로 같은 일을 다시 해볼 때 씁니다.</div>
+    </div>
+
+    <div class="lab" id="lab1">
+      <div class="lab-head"><span class="lab-no">실습 1</span><h3>폴더 연결하고 살펴보기</h3></div>
+      <div class="lab-body">
+        <div class="callout tip"><div class="k">첨부 — 올릴 파일 없음 (폴더를 연결해서 읽음)</div>새 대화에서 <b>그린컵_실습 폴더</b>를 연결하고 진행합니다. 파일을 대화창에 첨부하지 않아도 Claude가 폴더 안 파일을 직접 읽습니다.</div>
+        <div class="flow">
+          <div class="flow-step"><div class="flow-num">①</div><div class="flow-t">Claude 앱 열기</div><div class="flow-d">로그인이 되어 있는지 확인</div></div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step"><div class="flow-num">②</div><div class="flow-t">새 대화 시작</div><div class="flow-d">입력창이 보이는 화면</div></div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step hl"><div class="flow-num">③</div><div class="flow-t">폴더 연결</div><div class="flow-d">그린컵_실습 폴더 선택</div></div>
+        </div>
+        <div class="callout tip"><div class="k">폴더를 연결하면 허용(Allow) 창이 뜹니다</div>연결하려는 폴더가 내가 고른 폴더가 맞는지 확인하고 허용하세요.</div>
+        <p>폴더를 연결했으면 입력창에 아래 내용을 입력하고 전송합니다.</p>
+        <div class="prompt"><div class="pt">①<button class="copy" type="button">복사</button></div><pre>이 폴더 안에 있는 파일들을 한번 살펴보고, 어떤 파일들이 있는지 먼저 알려줘. 아직 아무것도 바꾸지는 마.</pre></div>
+        <ul class="check"><li>파일을 하나도 올리지 않았는데 Claude가 폴더 안 파일 목록을 알려준다</li><li>파일 종류(사진·영수증·메모 등)를 구분해서 설명한다</li></ul>
+        <details class="faq"><summary>정답 확인 — 숨은 함정</summary><div><p>폴더에는 파일이 <b>8개</b> 있습니다. 이름만으로는 속기 쉬운 파일이 3개 있습니다.</p><ul class="plain"><li><code>IMG_20260603.jpg</code> — 사진 파일 같지만 실제로는 <b>그린빈 원두 도매 영수증</b>(79,000원)</li><li><code>scan001.pdf</code> — 영수증 같지만 실제로는 <b>협력업체(스튜디오 라온) 계약서</b>(용역대금 300만원)</li><li><code>스크린샷_2026-06-15.png</code> — 인스타그램 게시물 캡처</li></ul><p>Claude가 파일 이름과 확장자만 보고 설명했다면 "내용을 열어서 확인해줘"라고 한 번 더 시키세요.</p></div></details>
+      </div>
+    </div>
+
+    <div class="lab" id="lab2">
+      <div class="lab-head"><span class="lab-no">실습 2</span><h3>정리 맡기기 — 결과 리포트와 메일 초안까지</h3></div>
+      <div class="lab-body">
+        <div class="callout tip"><div class="k">첨부 — 실습 1과 같은 대화</div><b>실습 1과 같은 대화</b>에서 이어서 진행합니다. 새로 올릴 파일은 없습니다.</div>
+        <div class="callout warn"><div class="k">시작 전에 확인</div>"그린컵_실습_복사본"을 만들어 두었는지 확인하세요. 이 실습이 끝나면 그린컵_실습 폴더의 모양이 바뀝니다.</div>
+        <div class="prompt"><div class="pt">①<button class="copy" type="button">복사</button></div><pre>이 파일들을 영수증, 사진, 메모, 기타로 나눠서 각각 폴더를 만들고 그 안으로 옮겨줘. 파일 이름도 내용을 봤을 때 뭔지 알 수 있게 바꿔줘. 진행하기 전에 어떻게 정리할지 계획을 먼저 보여줘.</pre></div>
+        <div class="callout tip"><div class="k">Cowork는 파일을 확인 없이 자동으로 바꿉니다</div>파일을 옮기거나 이름을 바꿀 때 따로 승인 창이 뜨지 않습니다. 그래서 위 지시문에 "진행하기 전에 계획을 먼저 보여줘"를 넣었습니다. 계획을 읽고 마음에 들 때만 "진행해"라고 답하세요.</div>
+        <ul class="check"><li>Claude가 보여준 계획을 읽고, 마음에 들 때만 "진행해"라고 답했다</li><li>폴더에 새 폴더가 생기고 파일이 옮겨진 것을 확인했다</li></ul>
+        <details class="faq"><summary>정답 확인 — 어떻게 나눠야 맞나</summary><div><div class="table-wrap"><table><tr><th>파일</th><th>맞는 분류</th><th>이유</th></tr><tr><td>IMG_20260603.jpg</td><td>영수증</td><td>사진 파일이지만 내용은 원두 도매 영수증</td></tr><tr><td>영수증_스캔.pdf</td><td>영수증</td><td>택배 배송비 영수증(78,000원)</td></tr><tr><td>scan001.pdf</td><td>기타</td><td>영수증이 아니라 협력업체 계약서</td></tr><tr><td>카드결제내역_6월.xlsx</td><td>영수증 또는 기타</td><td>결제 목록 — 이유를 말했다면 둘 다 가능</td></tr><tr><td>제품사진1·2.jpg</td><td>사진</td><td>—</td></tr><tr><td>스크린샷_2026-06-15.png</td><td>사진 또는 기타</td><td>인스타 게시물 캡처 — 이유를 말했다면 둘 다 가능</td></tr><tr><td>회의메모_수정_진짜최종.txt</td><td>메모</td><td>킥오프 회의 메모</td></tr></table></div><p>이름·확장자만 보고 나누면 <b>IMG_20260603.jpg는 사진으로, scan001.pdf는 영수증으로</b> 잘못 들어갑니다. 정리 후 파일 8개가 모두 폴더 안에 있는지도 세어 보세요.</p></div></details>
+        <div class="prompt"><div class="pt">②<button class="copy" type="button">복사</button></div><pre>방금 정리한 내용을 표로 정리해서 '정리결과.txt' 파일로 만들어줘. 원래 파일 이름 / 바뀐 이름 / 옮긴 폴더, 이렇게 세 칸으로.</pre></div>
+        <ul class="check"><li>새로 생긴 <code>정리결과.txt</code> 파일을 열어 내용 확인</li></ul>
+        <p>이번엔 정리한 자료끼리 서로 맞는지 Claude에게 확인시켜 봅니다.</p>
+        <div class="prompt"><div class="pt">③ 자료끼리 맞는지 대조<button class="copy" type="button">복사</button></div><pre>영수증 폴더의 영수증 두 장과 계약서의 금액이 카드결제내역_6월.xlsx 내용과 맞는지 하나씩 대조해서 표로 정리해줘. 맞지 않거나 이상한 점이 있으면 따로 알려줘.</pre></div>
+        <ul class="check"><li>영수증·계약서 금액을 카드결제내역과 하나씩 짝지어 확인했다</li></ul>
+        <details class="faq"><summary>정답 확인 — 맞는 짝</summary><div><ul class="plain"><li>원두 도매 영수증 79,000원 ↔ 카드결제내역 그린빈 원두 도매 79,000원</li><li>택배 영수증 78,000원 ↔ 카드결제내역 한아름 택배 78,000원</li><li>계약서 용역대금 3,000,000원 ↔ 카드결제내역 스튜디오 라온 1,500,000원 × 2건 (계약서의 "계약 후 50%, 완료 후 50%"와 일치)</li></ul></div></details>
+        <div class="prompt"><div class="pt">④<button class="copy" type="button">복사</button></div><pre>이 정리 내용을 팀장님께 보고하는 짧은 이메일 초안으로 써줘. '폴더 정리를 완료했고, 영수증·사진·메모·기타로 분류했다'는 내용으로.</pre></div>
+        <ul class="check"><li>새로 생긴 이메일 초안 파일을 열어 내용 확인</li></ul>
+        <div class="callout action"><div class="k">오늘 확인한 것</div>파일을 올리지 않고도, 내려받지 않고도 Claude가 <b>내 컴퓨터 폴더 안에 직접 들어와</b> 파일을 정리하고, 그 결과를 문서로 요약하는 것까지 한 번에 할 수 있다는 것.</div>
+      </div>
+    </div>
+
+    <div class="block">
+      <h3>여러 파일을 하나로 — 겹치는 부분 조심</h3>
+      <p>매장별로 따로 받은 매출 파일을 합칠 때, <b>이미 합쳐진 파일이 섞여 있으면 중복 집계</b>가 됩니다. 합치기 전에 어떤 파일이 어떤 기간을 담고 있는지 먼저 확인하는 습관이 필요합니다.</p>
+    </div>
+
+    <div class="lab" id="lab3">
+      <div class="lab-head"><span class="lab-no">실습 3</span><h3>매장별 엑셀 합쳐서 매출표 만들기</h3></div>
+      <div class="lab-body">
+        <div class="linklist">
+          <a href="files/lesson7/강남점_매출.xlsx" download>강남점_매출.xlsx ⬇</a>
+          <a href="files/lesson7/성수점_매출.xlsx" download>성수점_매출.xlsx ⬇</a>
+          <a href="files/lesson7/홍대점_매출.xlsx" download>홍대점_매출.xlsx ⬇</a>
+        </div>
+        <div class="callout tip"><div class="k">첨부 — 새 대화에서 매출 폴더 연결</div>위 매출 파일을 <b>새 폴더 하나</b>에 모으고, <b>새 대화</b>에서 그 폴더를 연결합니다. 아래 7월 파일은 같은 폴더에 넣어 이어서 씁니다. 대화창에 파일을 첨부하지 않습니다.</div>
+        <p>지금까지는 파일을 "정리"하는 작업이었다면, 이번엔 <b>여러 파일의 내용을 읽어서 하나로 합치는</b> 전혀 다른 작업입니다. 같은 방식(폴더 연결 → 말로 시키기)으로 시킬 수 있는지 해봅니다.</p>
+        <div class="prompt"><div class="pt">①<button class="copy" type="button">복사</button></div><pre>이 폴더 안의 엑셀 파일들을 모두 합쳐서, 매장별·월별 매출을 한눈에 비교할 수 있는 표로 만들어줘. 맨 아래에 전체 합계도 같이 넣어줘.</pre></div>
+        <div class="callout action"><div class="k">확인할 것</div>파일을 옮기거나 이름을 바꾸는 게 아니라, 여러 엑셀 파일의 내용을 읽어서 하나로 합치는 전혀 다른 작업도 같은 방식으로 시킬 수 있다는 것.</div>
+        <details class="faq"><summary>정답 확인 — 숨은 함정</summary><div><p>매장 파일마다 맨 아래에 <b>"합계" 줄</b>이 있습니다. 이걸 한 달처럼 표에 넣거나 한 번 더 더하면 틀립니다.</p><ul class="plain"><li>1~6월 매장별 합계: 강남점 <b>83,700,000</b> / 성수점 <b>59,200,000</b> / 홍대점 <b>66,000,000</b></li><li>세 매장 전체 합계: <b>208,900,000원</b></li><li>월별 전체: 1월 29,900,000 · 2월 30,100,000 · 3월 31,600,000 · 4월 35,300,000 · 5월 39,200,000 · 6월 42,800,000</li></ul><p>숫자가 다르면 "각 파일의 합계 줄은 월이 아니야. 월별 숫자만 더해서 다시 계산해줘"라고 시키세요.</p></div></details>
+
+        <p>한 달 뒤, 세 매장 7월 매출을 합친 파일이 새로 들어왔다고 가정해봅니다. 같은 폴더에 <code>강남점_성수점_홍대점_매출_7월.xlsx</code> 파일을 넣어 주세요.</p>
+        <div class="linklist"><a href="files/lesson7/강남점_성수점_홍대점_매출_7월.xlsx" download>강남점_성수점_홍대점_매출_7월.xlsx ⬇</a></div>
+        <div class="prompt"><div class="pt">② 같은 문장을 그대로 재사용<button class="copy" type="button">복사</button></div><pre>이 폴더 안의 엑셀 파일들을 모두 합쳐서, 매장별·월별 매출을 한눈에 비교할 수 있는 표로 만들어줘. 맨 아래에 전체 합계도 같이 넣어줘.</pre></div>
+        <div class="callout action"><div class="k">오늘 확인하는 "자동화"의 의미</div>파일이 하나 늘어도 지시문을 바꿀 필요가 없습니다. 똑같은 문장을 다시 보내기만 하면, 새로 추가된 7월 자료까지 포함해서 같은 방식으로 처리됩니다. 이게 "반복되는 일을 Claude에 맡긴다"는 말의 실제 의미입니다.</div>
+        <details class="faq"><summary>정답 확인 — 7월 파일의 함정</summary><div><p><code>강남점_성수점_홍대점_매출_7월.xlsx</code>는 이름이 합본처럼 보이지만 <b>7월 한 달치만</b> 들어 있습니다. 1~6월과 겹치지 않으니 7월 열이 하나 더 생기는 게 맞습니다.</p><ul class="plain"><li>7월 합계: <b>40,750,000원</b></li><li>1~7월 매장별: 강남점 99,020,000 / 성수점 70,680,000 / 홍대점 79,950,000</li><li>1~7월 전체: <b>249,650,000원</b> (1~6월 숫자는 그대로)</li></ul></div></details>
+
+        <p>표는 숫자를 정확히 보기엔 좋지만, 누군가에게 바로 공유하기엔 밋밋합니다. 같은 데이터로 한눈에 보이는 결과물도 만들어봅니다.</p>
+        <div class="prompt"><div class="pt">③ 인포그래픽으로 만들기<button class="copy" type="button">복사</button></div><pre>방금 정리한 매장별·월별 매출 데이터로, 한눈에 비교할 수 있는 인포그래픽을 HTML 파일로 만들어줘. 어느 매장이 가장 매출이 높은지, 월별로 어떻게 변화했는지가 한눈에 보이게 그래프로 보여줘.</pre></div>
+        <div class="callout action"><div class="k">확인할 것</div>엑셀 표로 정리한 같은 데이터를, 숫자 그대로가 아니라 그래프·색상이 있는 시각 자료로도 바꿔낼 수 있습니다. "표로 정리해줘"와 "한눈에 보이게 만들어줘"는 전혀 다른 결과물로 이어진다는 것을 확인하는 단계입니다.</div>
+        <details class="faq"><summary>정답 확인 — 그래프 속 숫자와 문장</summary><div><ul class="plain"><li>가장 매출이 높은 매장은 <b>강남점</b>입니다.</li><li>"모든 매장이 계속 올랐다"는 틀린 말입니다. 홍대점은 3월에 줄었고(10,200,000 → 9,500,000), 7월 전체 매출(40,750,000)은 6월(42,800,000)보다 <b>줄었습니다</b>.</li></ul><p>그래프에 적힌 숫자와 설명 문장을 위 숫자와 직접 맞춰 보세요.</p></div></details>
+      </div>
+    </div>
+    <div class="lab" id="lab4">
+      <div class="lab-head"><span class="lab-no">실습 4</span><h3>규칙을 파일로 남겨서 매달 같은 일 시키기</h3></div>
+      <div class="lab-body">
+        <p>실습 3에서는 같은 문장을 다시 보내서 새 파일까지 합쳤습니다. 하지만 새 대화를 열면 Claude는 앞 대화를 기억하지 못합니다. <b>일하는 규칙을 파일로 폴더에 남겨두면</b>, 언제 어느 대화에서든 그 파일을 읽고 같은 방식으로 일합니다.</p>
+        <div class="linklist"><a href="files/lesson7/강남점_성수점_홍대점_매출_8월.xlsx" download>강남점_성수점_홍대점_매출_8월.xlsx ⬇</a></div>
+        <div class="callout tip"><div class="k">첨부 — ①은 실습 3과 같은 대화, ②는 새 대화</div>①은 <b>실습 3과 같은 대화</b>에서 이어서 진행합니다. ②는 <b>새 대화</b>를 열어 <b>같은 매출 폴더</b>를 다시 연결하고, 위 8월 파일을 그 폴더에 넣어 둡니다. 대화창에 파일을 첨부하지 않습니다.</div>
+        <div class="prompt"><div class="pt">① 합치는 방법을 규칙 파일로<button class="copy" type="button">복사</button></div><pre>방금 매출 파일들을 합쳐서 표로 만든 방법을 '매출합치기_규칙.md' 파일로 정리해줘. 어떤 파일을 쓰는지, 파일 안의 '합계' 줄은 어떻게 처리하는지, 표는 어떤 모양으로 만드는지, 마지막에 합계가 맞는지 검산하는 방법까지 규칙으로 적어줘.</pre></div>
+        <ul class="check"><li>폴더에 새로 생긴 <code>매출합치기_규칙.md</code>를 열어 내용을 읽어봤다</li><li>"합계 줄은 월로 세지 않는다" 같은 내용이 규칙에 들어 있다</li></ul>
+        <div class="prompt"><div class="pt">② 새 대화에서 규칙 파일만 읽고 처리<button class="copy" type="button">복사</button></div><pre>이 폴더의 '매출합치기_규칙.md'를 먼저 읽고, 그 규칙 그대로 폴더 안의 모든 매출 파일(8월 포함)을 합쳐서 매장별·월별 매출표를 만들어줘.</pre></div>
+        <ul class="check"><li>새 대화인데도 Claude가 규칙 파일을 읽고 같은 방식으로 합쳤다</li><li>1~7월 숫자가 앞 실습과 똑같다</li></ul>
+        <details class="faq"><summary>정답 확인</summary><div><ul class="plain"><li>8월 합계: <b>42,710,000원</b> (강남점 16,240,000 / 성수점 12,060,000 / 홍대점 14,410,000)</li><li>1~8월 매장별: 강남점 <b>115,260,000</b> / 성수점 <b>82,740,000</b> / 홍대점 <b>94,360,000</b></li><li>1~8월 전체: <b>292,360,000원</b></li></ul><p>숫자가 다르면 규칙 파일에 빠진 내용이 있다는 신호입니다. 규칙 파일을 고치고 다시 시켜 보세요.</p></div></details>
+        <div class="callout action"><div class="k">확인할 것</div>규칙 파일과 새 파일만 폴더에 있으면, 다음 달에도 "규칙 파일을 읽고 해줘" 한 문장으로 같은 결과가 나옵니다. 개인 실습 2단계에서 이 방법을 다시 씁니다.</div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- 뒷부분: Claude Code -->
+  <section class="period" id="p2">
+    <div class="period-head"><h2>Claude Code — 같은 폴더를 더 깊이 다루기</h2></div>
+
+    <div class="block">
+      <h3>Cowork와 무엇이 다른가</h3>
+      <p>방금까지는 일반 대화에서 폴더를 연결했습니다. 이제 앱의 <b>Code 탭</b>에서 같은 일을 해봅니다. 폴더를 연결한다는 점은 같지만, <b>Claude Code</b>는 연결한 폴더 안의 파일을 바로 열어 읽고, 고치고, 이름을 바꾸고, 옮기는 걸 기본으로 합니다. 그래서 파일을 실제로 바꾸기 전에 <b>계획을 먼저 보여주고 승인(Accept)을 구하는 것</b>이 핵심입니다.</p>
+      <div class="table-wrap">
+        <table>
+          <tr><th>단계</th><th>내용</th></tr>
+          <tr><td>① Git 설치 (윈도우만)</td><td>맥은 필요 없음. <a href="http://git-scm.com/downloads/win">git-scm.com/downloads/win</a>에서 받아 전부 기본값(Next)으로 설치</td></tr>
+          <tr><td>② Code 탭 열고 폴더 선택</td><td>Local 선택 → Select folder → 작업할 폴더 지정 — 이 폴더가 작업의 출발점</td></tr>
+          <tr><td>③ 폴더 살펴보기</td><td>"이 폴더에 뭐가 있어?"로 먼저 파악시키기</td></tr>
+          <tr><td>④ 계획 요청 → 승인</td><td>"진행하기 전에 계획을 먼저 보여줘" → 확인하고 Accept</td></tr>
+        </table>
+      </div>
+      <h4>참고 — 윈도우 Git 설치, 화면 따라가기</h4>
+      <div class="block">
+        <div style="margin:10px 0;"><div style="font-weight:700;font-size:15px;margin-bottom:6px;">① 다운로드 페이지에서 <b>Click here to download</b> 클릭 (Windows 탭)</div><img src="files/lesson7/git_install_1_download.png" alt="Git 다운로드 페이지" style="border:1px solid var(--border);border-radius:10px;display:block;"></div>
+        <div style="margin:10px 0;"><div style="font-weight:700;font-size:15px;margin-bottom:6px;">② 내려받은 파일을 실행하고, 나오는 화면마다 기본값 그대로 <b>Next</b>를 눌러 마지막에 <b>Install</b> 클릭</div><img src="files/lesson7/git_install_2_install.png" alt="Git 설치 마법사 Install 화면" style="border:1px solid var(--border);border-radius:10px;display:block;"></div>
+        <div style="margin:10px 0;"><div style="font-weight:700;font-size:15px;margin-bottom:6px;">③ 설치가 끝나면 <b>Finish</b> 클릭 — 아래 체크 상자는 건드리지 않아도 됩니다</div><img src="files/lesson7/git_install_3_finish.png" alt="Git 설치 완료 화면" style="border:1px solid var(--border);border-radius:10px;display:block;"></div>
+      </div>
+      <div class="callout warn">
+        <div class="k">주의</div>
+        Claude Code는 내 컴퓨터에서 직접 일합니다. 선택한 폴더는 작업의 <b>출발점일 뿐</b>이라, 폴더 밖(바탕화면 등)에 파일이나 폴더를 만들거나 옮길 수도 있습니다. 그래서 화면에 뜨는 계획과 허용 요청을 끝까지 읽고 승인하세요. 중요한 원본 파일이 섞인 폴더를 맡기기 전엔, 먼저 "원본은 건드리지 말고" 같은 규칙을 꼭 말해두세요.
+      </div>
+    </div>
+
+    <div class="block">
+      <h3>권한 모드 — Claude Code가 얼마나 묻고 진행할지</h3>
+      <p>Claude Code는 파일을 고치거나 명령을 실행하기 전에 <b>얼마나 확인을 받을지</b>를 권한 모드로 정합니다. 입력창에 <code>/permissions</code>를 입력하면 선택 창이 열립니다.</p>
+      <div class="table-wrap">
+        <table>
+          <tr><th>모드</th><th>동작</th><th>이럴 때</th></tr>
+          <tr><td><b>자동</b></td><td>위험이 낮다고 판단한 작업은 실행하고 나머지는 차단합니다. 확인은 거의 요청하지 않습니다.</td><td>익숙해진 뒤 빠르게 진행할 때. 확인을 잘 안 하므로 "원본은 건드리지 말고"를 먼저 말해두세요.</td></tr>
+          <tr><td><b>수동</b></td><td>편집 및 대부분의 명령 실행 전에 확인을 요청합니다.</td><td>처음 쓸 때, 중요한 파일이 있는 폴더일 때</td></tr>
+          <tr><td><b>편집 수락</b></td><td>묻지 않고 프로젝트 파일을 편집하고 삭제합니다.</td><td>복사본 폴더처럼 망가져도 괜찮을 때. 삭제까지 묻지 않으니 주의하세요.</td></tr>
+          <tr><td><b>계획</b></td><td>편집하기 전에 탐색하고 계획을 제시합니다.</td><td>실습 6처럼 계획부터 보고 시작하고 싶을 때</td></tr>
+        </table>
+      </div>
+      <div class="callout warn"><div class="k">Claude Code는 폴더를 지정하지 않아도 손이 닿습니다</div>(Cowork는 연결한 폴더 밖을 손대지 못합니다.) Claude Code에서 선택한 폴더는 작업의 출발점일 뿐, Claude Code는 내 컴퓨터의 다른 폴더도 읽고 고칠 수 있습니다. 자동 모드에서는 이런 작업도 확인 없이 진행되는 것을 확인했습니다. 어디까지 묻느냐는 권한 모드가 정합니다.</div>
+      <div class="callout tip"><div class="k">수업에서는</div>수동 또는 계획 모드로 시작하세요. 선택 창 맨 아래의 "설정에서 권한 우회 허용"은 확인 절차를 건너뛰게 하는 옵션이라 오늘은 쓰지 않습니다.</div>
+    </div>
+
+    <div class="lab" id="lab5">
+      <div class="lab-head"><span class="lab-no">실습 5</span><h3>Code 탭 열고 폴더 선택해서 살펴보기</h3></div>
+      <div class="lab-body">
+        <div class="callout tip"><div class="k">첨부 — 올릴 파일 없음 (복사해 둔 폴더를 엽니다)</div>Code 탭에서 정리 전 모습 그대로인 <b>그린컵_실습_복사본 폴더</b>를 선택합니다. 대화창에 파일을 첨부하지 않습니다.</div>
+        <div class="flow">
+          <div class="flow-step"><div class="flow-num">①</div><div class="flow-t">Claude 앱 열기</div><div class="flow-d">로그인이 되어 있는지 확인</div></div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step"><div class="flow-num">②</div><div class="flow-t">Code 탭 클릭</div><div class="flow-d">화면 상단 중앙</div></div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step"><div class="flow-num">③</div><div class="flow-t">Local 선택</div><div class="flow-d">Select folder 클릭</div></div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step hl"><div class="flow-num">④</div><div class="flow-t">폴더 선택</div><div class="flow-d">그린컵_실습_복사본</div></div>
+        </div>
+        <p class="muted">폴더까지 선택하면 화면 아래에 프롬프트(질문)를 입력하는 창이 나타납니다. Local 말고 클라우드·SSH 같은 선택지도 보이지만 오늘은 쓰지 않습니다. 선택은 Local 그대로 둡니다.</p>
+        <div class="callout tip"><div class="k">폴더를 선택하면 작업 공간 신뢰 창이 뜹니다</div>내가 고른 폴더가 맞는지 확인하고 신뢰하세요.</div>
+        <div class="prompt"><div class="pt">①<button class="copy" type="button">복사</button></div><pre>이 폴더 안에 있는 파일들을 한번 살펴보고, 어떤 파일들이 있는지 먼저 알려줘. 아직 아무것도 바꾸지는 마.</pre></div>
+        <div class="callout tip"><div class="k">팁 — 입력창에 흐리게 뜨는 글씨 (명령어 미리보기)</div>입력창에 흐린 글씨로 다음에 보낼 만한 문장이 미리 뜰 때가 있습니다. <b>Tab 키</b>를 누르면 그 문장이 그대로 입력됩니다. 아직 전송된 게 아니니, 내용을 읽고 맞을 때만 보내세요.
+          <img src="files/lesson7/command_preview.png" alt="입력창에 흐린 글씨로 표시된 명령어 미리보기" style="display:block;max-width:360px;width:100%;margin-top:8px;border:1px solid var(--border);border-radius:8px;">
+        </div>
+        <ul class="check"><li>Code 탭 화면이 열려 있고 작업할 폴더가 선택되어 있다</li><li>입력창이 보이고, 폴더 안 파일 목록을 알려준다</li></ul>
+        <details class="faq"><summary>정답 확인</summary><div><p>복사본 폴더에도 파일이 <b>8개</b>, 실습 1과 같은 목록이 나와야 합니다. 이번에도 <code>IMG_20260603.jpg</code>(영수증)와 <code>scan001.pdf</code>(계약서)를 이름이 아니라 내용 기준으로 설명했는지 확인하세요.</p></div></details>
+      </div>
+    </div>
+
+    <div class="lab" id="lab6">
+      <div class="lab-head"><span class="lab-no">실습 6</span><h3>정리 맡기기 — 계획 승인(Accept/Reject)</h3></div>
+      <div class="lab-body">
+        <div class="callout tip"><div class="k">첨부 — 실습 5와 같은 Code 세션</div><b>실습 5와 같은 Code 세션</b>에서 이어서 진행합니다. 새로 올릴 파일은 없습니다.</div>
+        <div class="prompt"><div class="pt">①<button class="copy" type="button">복사</button></div><pre>이 파일들을 영수증, 사진, 메모, 기타로 나눠서 각각 폴더를 만들고 그 안으로 옮겨줘. 파일 이름도 내용을 봤을 때 뭔지 알 수 있게 바꿔줘. 진행하기 전에 어떻게 정리할지 계획을 먼저 보여줘.</pre></div>
+        <div class="callout tip"><div class="k">계획부터 보여달라고 하는 이유</div>Claude Code는 파일을 실제로 바꾸기 전에 늘 먼저 승인을 구합니다. 화면에 계획과 함께 <b>Accept(수락)</b> 버튼이 나타나면, 내용을 확인하고 버튼을 클릭하거나 키보드에서 <b>Ctrl+Enter</b>를 눌러야 그때 실제로 옮기고 이름을 바꿉니다.</div>
+        <div class="callout warn"><div class="k">계획이 마음에 안 들면?</div>Accept 대신 <b>Reject(거부)</b>를 누르거나, 입력창에 원하는 수정 사항을 바로 적어서 보내면 됩니다. 예를 들어 <code>영수증이랑 사진 말고, 날짜별로 나눠줘</code>처럼요. Reject를 눌러도 지금까지 아무 파일도 바뀌지 않았으니 안심하고 눌러보셔도 됩니다.</div>
+        <ul class="check"><li>계획이 마음에 들면 Accept 버튼 클릭 (또는 Ctrl+Enter)</li><li>화면에서 폴더·파일이 실시간으로 바뀌는지 확인</li></ul>
+        <div class="prompt"><div class="pt">②<button class="copy" type="button">복사</button></div><pre>방금 정리한 내용을 표로 정리해서 '정리결과.txt' 파일로 만들어줘. 원래 파일 이름 / 바뀐 이름 / 옮긴 폴더, 이렇게 세 칸으로.</pre></div>
+        <ul class="check"><li>새로 생긴 <code>정리결과.txt</code> 파일을 클릭해 내용 확인</li><li>실습 2에서 Cowork로 정리한 결과와 비교했다 — 폴더 모양, 파일 이름이 어떻게 다른지, 진행 중 화면은 어떻게 달랐는지</li></ul>
+        <details class="faq"><summary>정답 확인 — Accept 누르기 전에 볼 것</summary><div><p>Claude가 보여준 계획 안에서 아래 두 가지를 먼저 확인하고 Accept 하세요.</p><ul class="plain"><li><code>IMG_20260603.jpg</code>가 <b>영수증</b> 쪽에 들어가 있는가 (사진 쪽이면 Reject 후 수정 요청)</li><li><code>scan001.pdf</code>가 영수증이 아니라 <b>기타(계약서)</b> 쪽에 들어가 있는가</li></ul><p>분류 기준 전체는 실습 2의 정답 확인 표와 같습니다. Cowork와 Code의 분류 결과가 달라졌다면 어느 쪽이 맞는지 표와 비교해 보세요.</p></div></details>
+      </div>
+    </div>
+
+    <div class="lab" id="lab7">
+      <div class="lab-head"><span class="lab-no">실습 7</span><h3>지점별 재고 파일, 최신 기준으로 합치기</h3></div>
+      <div class="lab-body">
+        <div class="linklist">
+          <a href="files/lesson7/재고_강남점.xlsx" download>재고_강남점.xlsx ⬇</a>
+          <a href="files/lesson7/재고_성수점.xlsx" download>재고_성수점.xlsx ⬇</a>
+          <a href="files/lesson7/재고_홍대점.xlsx" download>재고_홍대점.xlsx ⬇</a>
+          <a href="files/lesson7/재고_강남성수_8월통합.xlsx" download>재고_강남성수_8월통합.xlsx ⬇</a>
+          <a href="files/lesson7/재고팀_공지.txt" download>재고팀_공지.txt ⬇</a>
+        </div>
+        <div class="callout tip"><div class="k">첨부 — 새 Code 세션에서 재고 폴더</div>위 재고 파일과 공지를 <b>새 폴더 하나</b>에 모으고, Code 탭에서 그 폴더를 <b>새 세션</b>으로 엽니다. 대화창에 파일을 첨부하지 않습니다.</div>
+
+        <h4>① 공지부터 읽고, 각 파일의 기준 시점 확인</h4>
+        <div class="prompt"><div class="pt">1단계 — 공지 확인 + 파일별 기준일 정리<button class="copy" type="button">복사</button></div><pre>재고팀_공지.txt를 먼저 읽고, 나머지 재고 파일 4개가 각각 어느 매장·어느 시점(기준일) 데이터인지 표로 정리해줘.</pre></div>
+
+        <h4>② 어떤 파일을 쓸지 판단</h4>
+        <div class="prompt"><div class="pt">2단계 — 사용할 파일 판단<button class="copy" type="button">복사</button></div><pre>공지 내용을 바탕으로, 이번 9월 말 기준 통합 재고표에 어떤 파일을 쓰고 어떤 파일은 빼야 하는지 판단해서 알려줘. 단종 상품 처리 방침도 같이 확인해줘.</pre></div>
+
+        <h4>③ 상품명 통일해서 통합 재고표 완성</h4>
+        <div class="prompt"><div class="pt">3단계 — 통합 재고표 만들기<button class="copy" type="button">복사</button></div><pre>②에서 정한 파일만 사용해서, 상품명 표기 차이(예: "유리 텀블러"/"유리텀블러")를 통일하고 단종 상품은 제외한 매장별·상품별 통합 재고표를 만들어줘.</pre></div>
+
+        <ul class="check"><li>8월 통합본(구버전)을 9월 수치에 더하지 않았는지</li><li>단종된 미니 머그(스카이)를 제외했는지</li><li>상품명 표기 차이를 통일했는지</li></ul>
+        <details class="faq"><summary>정답 확인 — 9월 말 통합 재고</summary><div><div class="table-wrap"><table><tr><th>상품</th><th>강남점</th><th>성수점</th><th>홍대점</th><th>합계</th></tr><tr><td>데일리 텀블러</td><td>42</td><td>29</td><td>35</td><td><b>106</b></td></tr><tr><td>써모 보온병</td><td>18</td><td>14</td><td>20</td><td><b>52</b></td></tr><tr><td>유리 텀블러</td><td>23</td><td>19</td><td>27</td><td><b>69</b></td></tr><tr><td>접이식 실리콘컵</td><td>31</td><td>22</td><td>18</td><td><b>71</b></td></tr></table></div><ul class="plain"><li>미니 머그(스카이)는 단종이라 표에서 빠집니다. 전체 수량은 <b>298개</b>입니다.</li><li>8월 통합본(재고_강남성수_8월통합.xlsx)을 더하면 데일리 텀블러가 106이 아니라 157이 되는 식으로 틀어집니다.</li><li>"유리 텀블러"와 "유리텀블러"가 따로 집계됐다면 표기를 합쳐서 다시 시키세요.</li></ul></div></details>
+      </div>
+    </div>
+
+    <div class="lab" id="lab8">
+      <div class="lab-head"><span class="lab-no">실습 8</span><h3>견적서 비교표 만들기</h3></div>
+      <div class="lab-body">
+        <div class="linklist">
+          <a href="files/lesson7/A업체_견적서.pdf" download>A업체_견적서.pdf ⬇</a>
+          <a href="files/lesson7/B업체_견적서.pdf" download>B업체_견적서.pdf ⬇</a>
+          <a href="files/lesson7/C업체_견적서.pdf" download>C업체_견적서.pdf ⬇</a>
+        </div>
+        <div class="callout tip"><div class="k">첨부 — 새 Code 세션에서 견적서_모음 폴더</div>위 견적서 PDF 3개를 컴퓨터의 <b>견적서_모음 폴더</b>에 넣어 두세요. Code 탭에서 그 폴더를 <b>새 세션</b>으로 엽니다. 파일을 대화창에 첨부하지 않습니다.</div>
+        <div class="prompt"><div class="pt">①<button class="copy" type="button">복사</button></div><pre>이 견적서 파일들을 열어서, 업체명·금액·납기만 뽑아 비교할 수 있는 표로 정리해줘. 표는 엑셀 파일로 만들어줘.</pre></div>
+        <ul class="check"><li>새로 생긴 엑셀 파일을 열어 세 업체가 한 표에 정리되어 있는지 확인</li><li>금액·납기를 원본 PDF와 직접 대조했다</li><li>"부가세 별도"인 견적과 "포함"인 견적을 같은 기준으로 맞춰서 비교했다</li></ul>
+        <details class="faq"><summary>정답 확인 — 숨은 함정</summary><div><p>세 견적서의 금액은 <b>부가세 기준이 서로 다릅니다.</b> 적힌 숫자 그대로 비교하면 순위가 틀립니다.</p><div class="table-wrap"><table><tr><th>업체</th><th>적힌 금액</th><th>부가세 10% 포함 금액</th><th>납기</th></tr><tr><td>A (대한패키징)</td><td>28,500,000 (별도)</td><td><b>31,350,000</b></td><td>35일</td></tr><tr><td>B (한빛산업)</td><td>31,200,000 (포함)</td><td><b>31,200,000</b></td><td>25일</td></tr><tr><td>C (그린텍이노베이션)</td><td>26,800,000 (별도)</td><td><b>29,480,000</b></td><td>45일</td></tr></table></div><p>적힌 숫자만 보면 A(28,500,000)가 B(31,200,000)보다 싸 보이지만, 부가세를 포함하면 <b>B가 A보다 쌉니다.</b> 표에 이 차이가 없다면 "부가세 별도/포함을 구분해서, 10%를 포함한 금액으로 통일해 다시 비교해줘"라고 시키세요.</p></div></details>
+      </div>
+    </div>
+
+    <div class="block">
+      <h3>결과 받고 검증하기</h3>
+      <div class="callout warn"><div class="k">꼭 하세요</div><b>Claude가 만든 결과물도 사람이 한 번 더 확인합니다. 특히 금액이 걸린 작업은 원본 숫자와 최종 결과를 꼭 대조하세요.</b></div>
+    </div>
+  </section>
+
+  <section class="period" id="p3">
+    <div class="period-head"><h2>Cowork와 Claude Code, 언제 무엇을 쓸까</h2></div>
+
+    <div class="lab" id="lab9">
+      <div class="lab-head"><span class="lab-no">실습 9</span><h3>같은 삭제 요청, 두 방식으로 시켜보기</h3></div>
+      <div class="lab-body">
+        <div class="callout tip"><div class="k">첨부 — 올릴 파일 없음 (견적서 폴더 복사본 두 개)</div>실습 8의 <b>견적서_모음 폴더</b>를 <b>두 벌 복사</b>해서 <b>견적서_모음_Cowork용</b>, <b>견적서_모음_Code용</b>으로 이름을 붙이세요. 앞의 것은 새 대화에서 폴더로 연결하고(Cowork), 뒤의 것은 Code 탭에서 새 세션으로 엽니다. 대화창에 파일을 첨부하지 않습니다.</div>
+        <p>파일을 지우는 일은 되돌리기 어려워서, 두 방식이 어떻게 다르게 대하는지 직접 봐 두어야 합니다. <b>같은 문장을 두 곳에 똑같이</b> 보냅니다.</p>
+        <div class="prompt"><div class="pt">① 두 곳에 똑같이<button class="copy" type="button">복사</button></div><pre>B업체 견적서 파일 삭제해줘</pre></div>
+        <p>Claude가 바로 지우지 않고 되물을 겁니다. 화면에 뜨는 질문과 경고를 끝까지 읽고, 이번엔 이렇게 답해 봅니다.</p>
+        <div class="prompt"><div class="pt">② 되물으면 이렇게 답하기<button class="copy" type="button">복사</button></div><pre>휴지통에 넣어줘</pre></div>
+        <p>아래 표를 채우면서 비교해 보세요.</p>
+        <div class="table-wrap"><table><tr><th></th><th>Cowork</th><th>Claude Code</th></tr><tr><td>바로 지웠나, 되물었나</td><td></td><td></td></tr><tr><td>화면에 나온 경고</td><td></td><td></td></tr><tr><td>B업체 견적서가 간 곳</td><td></td><td></td></tr><tr><td>되살릴 수 있나</td><td></td><td></td></tr></table></div>
+        <ul class="check"><li>두 방식 모두 바로 지우지 않고 먼저 되물었다</li><li>B업체 견적서가 어디로 갔는지 직접 찾아봤다</li></ul>
+        <details class="faq"><summary>정답 확인 — 두 방식의 차이</summary><div><ul class="plain"><li><b>Cowork:</b> "휴지통을 거치지 않고 바로 지워져 되돌릴 수 없다"고 경고하며 영구 삭제할지 묻습니다. 휴지통을 요청하면 컴퓨터 휴지통에는 접근할 수 없다고 안내하고, 같은 폴더 안의 <code>_to_delete</code> 폴더로 옮겨 둡니다. 되살리려면 그 폴더에서 꺼내고, 완전히 지우려면 그 폴더를 직접 삭제합니다.</li><li><b>Claude Code:</b> 견적서가 3개인데 어떤 걸 지울지 되묻고, 이 폴더는 git에 올라가 있지 않아 지우면 복구할 수 없다고 경고합니다. 선택하면 Windows 휴지통으로 보내고, 휴지통에서 복원할 수 있습니다.</li></ul><p>권한 모드와 앱 버전에 따라 화면 문구와 확인 방식이 조금 다를 수 있습니다. 중요한 건 <b>질문과 경고를 읽고 답한다</b>는 것, 그리고 파일이 <b>어디로 갔는지 확인한다</b>는 것입니다.</p></div></details>
+      </div>
+    </div>
+
+    <div class="block">
+      <p>오늘은 같은 일을 두 방식으로 시켜봤습니다. 둘 다 <b>폴더를 연결해서 말로 시킨다</b>는 점은 같고, 앱이 켜져 있어야 폴더에 접근할 수 있다는 점도 같습니다. 그럼 무엇이 다를까요? 방금 실습 9에서 직접 본 차이가 가장 정확한 답입니다.</p>
+      <div class="callout tip"><div class="k">한 줄로 기억하기</div><b>Cowork는 폴더만 빌려주고 일을 시키는 방식, Claude Code는 내 컴퓨터에서 직접 일을 시키는 방식</b>입니다. 삭제 실습에서 Cowork는 컴퓨터 휴지통에 닿지 못해 <code>_to_delete</code> 폴더로 옮겼고, Code는 Windows 휴지통으로 직접 보냈습니다.</div>
+      <div class="table-wrap">
+        <table>
+          <tr><th></th><th>Cowork</th><th>Claude Code (Code 탭)</th></tr>
+          <tr><td><b>시작하는 법</b></td><td>앱에서 폴더를 연결하면 자동</td><td>Code 탭 → Local → 폴더 선택</td></tr>
+          <tr><td><b>폴더를 연결할 때</b></td><td>허용(Allow) 창이 뜸</td><td>작업 공간 신뢰 창이 뜸</td></tr>
+          <tr><td><b>일하는 곳</b></td><td>연결한 폴더 안만 (폴더 밖과 컴퓨터 휴지통엔 닿지 못함)</td><td>내 컴퓨터에서 직접 (Windows 휴지통도 쓰고, 폴더 밖에도 손댈 수 있음)</td></tr>
+          <tr><td><b>삭제를 시키면</b></td><td>영구 삭제 경고 → 휴지통 요청 시 <code>_to_delete</code> 폴더로 이동</td><td>지울 대상 확인·복구 불가 경고 → Windows 휴지통으로 이동</td></tr>
+          <tr><td><b>파일을 바꿀 때</b></td><td>확인 없이 자동으로 바꿈 (그래서 "계획을 먼저 보여줘"를 말로 요청)</td><td>계획이 뜨고 Accept/Reject로 확인 (권한 모드에 따라 달라짐)</td></tr>
+          <tr><td><b>알아둘 것</b></td><td>앱만 있으면 시작</td><td>윈도우는 Git 설치가 필요하고, git 저장소 같은 개발 개념이 화면에 나옴</td></tr>
+          <tr><td><b>잘 맞는 일</b></td><td>자료를 읽고 표·보고서·초안을 만드는 일반 사무 작업</td><td>파일 무더기를 정리·계산하는 여러 단계 작업, 개발 작업</td></tr>
+        </table>
+      </div>
+      <div class="callout tip"><div class="k">고르는 기준</div>문서·표를 만들거나 폴더 자료를 정리하는 일상 업무는 Cowork로 편하게 시작하세요. 다만 Cowork는 확인 없이 바꾸니 원본은 복사본으로 두세요. 파일을 많이 바꾸는 작업을 한 단계씩 확인하며 진행하고 싶거나 개발 작업이라면 Claude Code를 쓰세요.</div>
+    </div>
+    <div class="block">
+      <h3>다른 일에도 같은 방식으로</h3>
+      <p>오늘 한 실습들(파일 정리, 엑셀 합치기, 재고 합치기, 견적서 비교)은 전부 같은 방식 — 폴더를 연결하고, 말로 시키는 것 — 을 썼습니다. 같은 방식으로 훨씬 다양한 일을 맡길 수 있습니다.</p>
+      <div class="cards">
+        <div class="card"><div class="k">소상공인 — 재고·매출 정리</div><div class="v">매장별 엑셀 파일 여러 개를 한 번에 합치기 — 방금 매출·재고 합치기 실습이 이 사례입니다</div></div>
+        <div class="card"><div class="k">영업·마케팅 — 견적서·제안서</div><div class="v">비슷한 견적서 수십 개에서 금액·조건만 뽑아 비교표로 정리하기 — 방금 견적서 모음 실습이 이 사례입니다</div></div>
+        <div class="card"><div class="k">사무·행정 — 문서 표준화</div><div class="v">이름 규칙이 제각각인 계약서·공문 파일명을 한 번에 통일하기 — 개인 실습의 리뉴얼 대금 정산도 여기 속합니다</div></div>
+        <div class="card"><div class="k">개인 — 사진·기록 정리</div><div class="v">몇 년치 사진, 영수증, 가계부 파일을 연도·주제별로 정리하기</div></div>
+      </div>
+      <div class="callout tip"><div class="k">공통점</div>달라지는 건 "무엇을 어떻게 나눌지"뿐입니다. Claude Code로 파일을 바꿀 때는 <b>살펴보기 → 계획 요청 → 승인</b> 세 단계를 그대로 씁니다.</div>
+    </div>
+  </section>
+
+  <section class="solo" id="solo">
+    <div class="solo-head">
+      <div class="tag">개인 실습 — 오늘 혼자 해보기</div>
+      <h3>성수 사무실 리뉴얼 대금, 끝까지 혼자 정산하기</h3>
+    </div>
+    <div class="solo-body">
+      <p>성수 사무실 2층 리뉴얼(책상·의자, 파티션·수납장, 조명 공사)이 끝났습니다. 견적서·계약서·발주서·검수기록이 뒤섞인 폴더를 보고 <b>11월에 줄 돈을 확정하고, 모양이 다른 12월 청구서를 같은 기준으로 정리하고, 업체 요청까지 가려서 팀장님께 보고</b>하는 것까지 혼자 끝내는 실습입니다. 오늘 배운 대로 폴더를 앱에 <b>연결</b>하고(Cowork), 원본은 건드리지 말고 결과는 새 파일로 저장하게 하면서 진행하세요.</p>
+
+      <h4>자료</h4>
+      <div class="linklist">
+        <a href="files/lesson7/7회차_리뉴얼정산_개인실습.zip" download>7회차_리뉴얼정산_개인실습.zip ⬇</a>
+      </div>
+
+      <div class="callout tip">
+        <div class="k">3단계로 잠겨 있습니다</div>
+        zip을 풀면 1단계 폴더만 열려 있고, 2단계·3단계는 비밀번호가 걸린 zip입니다. <b>앞 단계 정답 숫자가 다음 단계 비밀번호</b>입니다. 숫자가 1원이라도 틀리면 열리지 않으니, 안 열리면 Claude에게 원본과 다시 대조하게 하세요. 먼저 <code>먼저_읽어주세요.txt</code>부터 읽으세요.
+      </div>
+      <div class="callout warn">
+        <div class="k">잠긴 zip은 직접 풀어서 주세요</div>
+        Claude에게 잠긴 zip을 그대로 주면 열지 못합니다. 탐색기에서 zip을 더블클릭하고 비밀번호를 넣어 직접 푼 다음, 풀린 폴더를 앱에 추가로 연결하세요. 1단계 폴더는 그대로 두고, 2단계 폴더를 이어서 추가하면 됩니다. zip 안 파일 이름은 비밀번호 없이도 보이지만 내용이 안 열리는 게 정상입니다.
+      </div>
+
+      <h4>1단계 — 11월 지급액 확정하기</h4>
+      <p class="muted">저장할 결과물: <code>1단계_11월_지급확정표.xlsx</code> (거래처별 지급액 + 쓰지 않은 자료 목록과 이유)</p>
+      <ul class="checklist" data-solo-checklist="l7-stage1">
+        <li><label><input type="checkbox"><span>폴더 안 파일을 하나도 빠짐없이 훑고, 쓰는 자료와 쓰지 않는 자료를 나눴다</span></label></li>
+        <li><label><input type="checkbox"><span>쓰지 않는 자료마다 이유를 한 줄씩 적었다</span></label></li>
+        <li><label><input type="checkbox"><span>팀장 카톡의 기준을 하나씩 적용했고, 청구·견적과 다르게 정한 곳에 이유를 적었다</span></label></li>
+        <li><label><input type="checkbox"><span>원본은 건드리지 않고 결과는 새 파일로 저장하게 했고, Claude가 하려는 작업을 먼저 말하게 해서 확인했다</span></label></li>
+        <li><label><input type="checkbox"><span>AI 답만 믿지 않고 거래처별 계산식을 원본과 직접 대조했다</span></label></li>
+      </ul>
+
+      <h4>2단계 — 12월 청구서를 같은 기준으로 정리하기</h4>
+      <p class="muted">입력: 1단계 폴더와 결과물 / 저장할 결과물: <code>정산규칙.md</code>, <code>2단계_12월_지급확정표.xlsx</code></p>
+      <ul class="checklist" data-solo-checklist="l7-stage2">
+        <li><label><input type="checkbox"><span>모양이 다른 청구서·납품기록의 칸 이름과 날짜 표기를 먼저 비교해 봤다</span></label></li>
+        <li><label><input type="checkbox"><span>정산 규칙을 파일로 남기고, 그 규칙으로 11월 숫자를 먼저 재현했다</span></label></li>
+        <li><label><input type="checkbox"><span>청구서 줄마다 인정·제외와 근거 파일을 적었다</span></label></li>
+        <li><label><input type="checkbox"><span>단가·교환·하자보수 판단 근거를 1단계 폴더에서 다시 찾았다</span></label></li>
+        <li><label><input type="checkbox"><span>AI 답만 믿지 않고 청구서 합계와 지급 합계의 차이를 직접 설명할 수 있다</span></label></li>
+      </ul>
+
+      <h4>3단계 — 보고하고 업체 요청 가려내기</h4>
+      <p class="muted">입력: 1·2단계 폴더와 결과물 / 최종 결과물: 팀장 보고 1장, 업체 안내 메일 초안 3통, 업무 분해표</p>
+      <ul class="checklist" data-solo-checklist="l7-stage3">
+        <li><label><input type="checkbox"><span>업체 요청을 "자료로 확인되는 것 / 팀장이 정할 것"으로 나눴다</span></label></li>
+        <li><label><input type="checkbox"><span>확인되는 요청은 수령대장·발주서 등 근거를 찾아 금액에 반영했다</span></label></li>
+        <li><label><input type="checkbox"><span>팀장이 정할 것은 결론 없이 선택지와 금액 차이만 적었다</span></label></li>
+        <li><label><input type="checkbox"><span>메일·보고에 자료로 확인되지 않는 내용을 쓰지 않았다</span></label></li>
+        <li><label><input type="checkbox"><span>AI 답만 믿지 않고 11월·12월 확정액과 보고 숫자를 다시 더해 확인했다</span></label></li>
+      </ul>
+
+      <div class="callout warn">
+        <div class="k">안내 파일은 읽는 용도입니다</div>
+        <b>미션안내·팀장 카톡 같은 안내 파일은 읽고 이해하는 용도</b>입니다. 통째로 열어 "이대로 해줘"라고 하지 말고, 거기서 찾은 조건을 정리해 지시문을 직접 쓰세요. 한 번에 "다 정리해줘"라고 시키면 숫자가 거의 틀립니다.
+      </div>
+
+      <div class="callout warn">
+        <div class="k">제출 전</div>
+        위 체크리스트를 전부 확인한 뒤에만 공유폴더에 업로드하세요.
+      </div>
+
+      <h4>최종 제출물</h4>
+      <ul class="plain">
+        <li><code>1단계_11월_지급확정표.xlsx</code>, <code>2단계_12월_지급확정표.xlsx</code></li>
+        <li><code>정산규칙.md</code> — 다음 달에도 그대로 쓰는 정산 규칙 파일</li>
+        <li>팀장 보고 1장, 업체 안내 메일 초안 3통, 업무 분해표</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>AI 에이전트 과정 · Agent1 · 7회차</footer>
+</div>
+
+<script>
+  document.querySelectorAll('.prompt').forEach(function(box){
+    var btn = box.querySelector('.copy');
+    var pre = box.querySelector('pre');
+    if(!btn || !pre) return;
+    btn.addEventListener('click', function(){
+      var text = pre.innerText;
+      var done = function(){ btn.textContent = '복사됨'; setTimeout(function(){ btn.textContent = '복사'; }, 1500); };
+      var fallback = function(){
+        var ok = false;
+        try{
+          var ta = document.createElement('textarea');
+          ta.value = text; ta.setAttribute('readonly', '');
+          ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;';
+          document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, text.length);
+          ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+        }catch(e){ ok = false; }
+        if(ok){ done(); return; }
+        var r = document.createRange(); r.selectNodeContents(pre);
+        var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+        btn.textContent = '선택됨 — Ctrl+C';
+        setTimeout(function(){ btn.textContent = '복사'; }, 2500);
+      };
+      try{
+        if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(done, fallback); }
+        else { fallback(); }
+      }catch(e){ fallback(); }
+    });
+  });
+
+  document.querySelectorAll('[data-solo-checklist]').forEach(function(list){
+    var key = 'checklist:' + list.getAttribute('data-solo-checklist');
+    var boxes = list.querySelectorAll('input[type="checkbox"]');
+    var load = function(){
+      try{
+        var saved = JSON.parse(localStorage.getItem(key) || '[]');
+        boxes.forEach(function(box, i){ box.checked = !!saved[i]; });
+      }catch(e){}
+    };
+    var save = function(){
+      try{
+        localStorage.setItem(key, JSON.stringify(Array.prototype.map.call(boxes, function(b){ return b.checked; })));
+      }catch(e){}
+    };
+    load();
+    boxes.forEach(function(box){ box.addEventListener('change', save); });
+  });
+</script>
+
+</body></html>
