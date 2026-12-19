@@ -1,0 +1,642 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>8회차 — 그린컵 신제품 랜딩페이지</title>
+<style>
+  :root{
+    --bg:#F6F7FA;
+    --surface:#FFFFFF;
+    --surface-2:#EEF1F7;
+    --text:#1B2130;
+    --text-muted:#5B6475;
+    --border:#E1E5EC;
+    --accent:#3652D6;
+    --accent-ink:#22348F;
+    --accent-soft:#E8ECFC;
+    --warn:#9A5B12;
+    --warn-soft:#FBEFDB;
+    --warn-border:#EFD3A3;
+    --good:#1D7A4C;
+    --good-soft:#E4F5EC;
+    --bad:#C0392B;
+    --bad-soft:#FCEDEB;
+    --code-bg:#F1F3F8;
+    color-scheme:light;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --bg:#12151C;--surface:#1A1E27;--surface-2:#20242F;--text:#E8EAF0;--text-muted:#9BA3B4;
+      --border:#2B303C;--accent:#8DA0FF;--accent-ink:#C4CFFF;--accent-soft:#242C4C;
+      --warn:#E8B369;--warn-soft:#3A2C14;--warn-border:#5B441F;--good:#7BD3A6;--good-soft:#153627;
+      --bad:#F08A7E;--bad-soft:#3A1E1B;--code-bg:#161A22;
+      color-scheme:dark;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#12151C;--surface:#1A1E27;--surface-2:#20242F;--text:#E8EAF0;--text-muted:#9BA3B4;
+    --border:#2B303C;--accent:#8DA0FF;--accent-ink:#C4CFFF;--accent-soft:#242C4C;
+    --warn:#E8B369;--warn-soft:#3A2C14;--warn-border:#5B441F;--good:#7BD3A6;--good-soft:#153627;
+    --bad:#F08A7E;--bad-soft:#3A1E1B;--code-bg:#161A22;
+    color-scheme:dark;
+  }
+
+  *{box-sizing:border-box;}
+  body{
+    margin:0;background:var(--bg);color:var(--text);
+    font-family:"Noto Sans KR","Pretendard",-apple-system,sans-serif;
+    font-size:17px;line-height:1.65;
+    padding-inline:20px;
+    padding-block:max(24px, env(safe-area-inset-top,0px)) 64px;
+  }
+  h1,h2,h3,h4{font-family:"IBM Plex Sans KR","Noto Sans KR",sans-serif;text-wrap:balance;margin:0;}
+  .wrap{max-width:880px;margin:0 auto;}
+
+  header.top{padding-block:28px 20px;border-bottom:1px solid var(--border);margin-bottom:8px;}
+  .eyebrow{display:inline-block;font-size:14px;font-weight:700;letter-spacing:.06em;color:var(--accent-ink);background:var(--accent-soft);padding:4px 10px;border-radius:999px;margin-bottom:12px;}
+  header.top h1{font-size:clamp(28px,5vw,38px);font-weight:800;}
+  header.top .sub{color:var(--text-muted);font-size:16px;margin-top:8px;}
+
+  nav.jump{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;display:flex;gap:8px;padding-block:10px;background:var(--bg);overflow-x:auto;margin-bottom:8px;}
+  nav.jump a{flex:0 0 auto;font-size:15px;font-weight:600;color:var(--text-muted);text-decoration:none;padding:7px 14px;border-radius:999px;border:1px solid var(--border);background:var(--surface);white-space:nowrap;}
+  nav.jump a:hover,nav.jump a:focus-visible{color:var(--accent-ink);border-color:var(--accent);outline:none;}
+  nav.jump a.part{background:var(--accent-soft);color:var(--accent-ink);border-color:transparent;}
+
+  .part-banner{margin-top:36px;padding:18px 20px;border-radius:14px;background:var(--accent-soft);color:var(--accent-ink);}
+  .part-banner .t{font-size:14px;font-weight:800;letter-spacing:.06em;}
+  .part-banner h2{font-size:24px;font-weight:800;margin-top:4px;color:var(--text);}
+
+  section.period{padding-block:36px;}
+  section.period + section.period{border-top:1px solid var(--border);}
+  .period-head{margin-bottom:22px;}
+  .period-head h2{font-size:26px;font-weight:800;}
+
+  .block{margin-block:22px;}
+  .block h3{font-size:19px;font-weight:700;margin-bottom:10px;}
+  .block h4{font-size:16.5px;font-weight:700;margin:16px 0 8px;}
+  .block p{margin:0 0 8px;}
+  .muted{color:var(--text-muted);font-size:15.5px;}
+
+  .vs{display:grid;grid-template-columns:1fr auto 1fr;align-items:stretch;gap:14px;margin-block:14px;}
+  @media (max-width:560px){.vs{grid-template-columns:1fr;}.vs-arrow{transform:rotate(90deg);}}
+  .vs-col{border-radius:14px;padding:18px;border:1px solid var(--border);background:var(--surface-2);}
+  .vs-col.vs-agent{background:var(--accent-soft);border-color:color-mix(in srgb, var(--accent) 35%, var(--border));}
+  .vs-title{font-weight:800;font-size:18px;margin-bottom:12px;text-align:center;}
+  .vs-agent .vs-title{color:var(--accent-ink);}
+  .vs-list{margin:0;padding-left:20px;font-size:15.5px;}
+  .vs-list li{margin-block:6px;}
+  .vs-arrow{display:flex;align-items:center;justify-content:center;font-size:22px;color:var(--text-muted);}
+
+  .flow{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch;justify-content:center;margin-block:14px;}
+  .flow-step{flex:1 1 150px;max-width:210px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px 12px;text-align:center;}
+  .flow-step.hl{background:var(--accent-soft);border-color:color-mix(in srgb, var(--accent) 35%, var(--border));}
+  .flow-num{font-size:24px;font-weight:800;color:var(--accent-ink);margin-bottom:6px;}
+  .flow-t{font-size:15.5px;font-weight:700;margin-bottom:4px;}
+  .flow-d{font-size:13.5px;color:var(--text-muted);}
+  .flow-arrow{display:flex;align-items:center;font-size:18px;color:var(--text-muted);flex:0 0 auto;}
+  @media (max-width:560px){.flow{flex-direction:column;align-items:center;}.flow-step{max-width:none;width:100%;}.flow-arrow{transform:rotate(90deg);}}
+
+  .proj{border:2px solid color-mix(in srgb, var(--accent) 45%, var(--border));border-radius:16px;padding:16px;background:var(--surface);margin-block:14px;}
+  .proj-name{font-weight:800;color:var(--accent-ink);margin-bottom:12px;font-size:16px;}
+  .proj-inner{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  @media (max-width:560px){.proj-inner{grid-template-columns:1fr;}}
+  .proj-box{background:var(--accent-soft);border-radius:10px;padding:12px 14px;font-size:15px;}
+  .proj-box b{display:block;color:var(--accent-ink);margin-bottom:4px;}
+  .proj-chats{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
+  .proj-chats span{flex:1 1 150px;text-align:center;border:1px dashed var(--border);border-radius:10px;padding:10px;font-size:14.5px;background:var(--surface-2);}
+  .proj-note{font-size:14px;color:var(--text-muted);text-align:center;margin-top:10px;}
+
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 16px;}
+  .card .k{font-size:15px;font-weight:700;color:var(--accent-ink);margin-bottom:4px;}
+  .card .v{font-size:15px;color:var(--text-muted);}
+
+  table{width:100%;border-collapse:collapse;font-size:15.5px;}
+  th,td{padding:8px 10px;text-align:left;vertical-align:top;}
+  th{background:var(--surface-2);font-weight:700;white-space:nowrap;}
+  .table-wrap{overflow-x:auto;border-radius:10px;border:1px solid var(--border);background:var(--surface);margin-block:10px;}
+  .table-wrap th,.table-wrap td{border-bottom:1px solid var(--border);}
+  .table-wrap tr:last-child td{border-bottom:none;}
+  td.num{font-variant-numeric:tabular-nums;}
+
+  .callout{border-radius:12px;padding:14px 18px;font-size:15.5px;margin-block:14px;border:1px solid var(--border);background:var(--surface);}
+  .callout .k{font-weight:800;font-size:14.5px;margin-bottom:4px;color:var(--accent-ink);}
+  .callout.tip{background:var(--accent-soft);border-color:color-mix(in srgb, var(--accent) 25%, var(--border));}
+  .callout.warn{background:var(--warn-soft);border-color:var(--warn-border);}
+  .callout.warn .k{color:var(--warn);}
+  .callout.action{background:var(--good-soft);border-color:color-mix(in srgb, var(--good) 35%, var(--border));}
+  .callout.action .k{color:var(--good);}
+
+  .ba{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-block:12px;}
+  @media (max-width:560px){.ba{grid-template-columns:1fr;}}
+  .ba .box{border-radius:12px;padding:16px;font-size:15px;border:1px solid var(--border);}
+  .ba .bad{background:var(--bad-soft);border-color:color-mix(in srgb, var(--bad) 30%, var(--border));}
+  .ba .good{background:var(--good-soft);border-color:color-mix(in srgb, var(--good) 30%, var(--border));}
+  .ba .label{font-size:13px;font-weight:800;letter-spacing:.04em;margin-bottom:6px;}
+  .ba .bad .label{color:var(--bad);}
+  .ba .good .label{color:var(--good);}
+  .ba .quote{background:var(--surface);border-radius:8px;padding:10px 12px;margin-block:6px;font-size:14.5px;line-height:1.6;}
+  .ba ul{margin:6px 0 0;padding-left:18px;font-size:14.5px;}
+
+  pre.code{margin:10px 0;padding:14px 16px;background:var(--code-bg);border:1px solid var(--border);border-radius:10px;font:14.5px/1.6 "IBM Plex Mono","D2Coding",ui-monospace,monospace;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;color:var(--text);}
+
+  .prompt{position:relative;margin:10px 0;border:1px solid color-mix(in srgb, var(--accent) 30%, var(--border));border-radius:10px;background:var(--surface);}
+  .prompt .pt{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 8px 6px 14px;border-bottom:1px solid var(--border);font-size:13px;font-weight:700;color:var(--accent-ink);}
+  .prompt pre{margin:0;padding:12px 14px;font:15px/1.65 "Noto Sans KR",sans-serif;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;}
+  .copy{font:600 13px "Noto Sans KR",sans-serif;color:var(--accent-ink);background:var(--accent-soft);border:1px solid transparent;border-radius:8px;padding:4px 10px;cursor:pointer;}
+  .copy:hover{border-color:var(--accent);}
+  .copy:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+
+  .lab{margin-block:24px;border-radius:16px;border:1px solid color-mix(in srgb, var(--good) 40%, var(--border));background:var(--surface);overflow:hidden;}
+  .lab-head{background:var(--good-soft);padding:12px 18px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;}
+  .lab-no{font-size:13px;font-weight:800;letter-spacing:.06em;color:var(--good);}
+  .lab-head h3{font-size:19px;font-weight:800;}
+  .lab-body{padding:14px 18px 18px;}
+  .lab-body > p{margin:0 0 8px;}
+  .check{list-style:none;margin:8px 0;padding:0;}
+  .check li{position:relative;padding-left:26px;margin-block:6px;font-size:15.5px;}
+  .check li::before{content:"✓";position:absolute;left:4px;top:0;color:var(--good);font-weight:800;}
+
+  .linklist{display:flex;flex-wrap:wrap;gap:8px;margin-block:10px;}
+  .linklist span{font-size:14px;font-weight:600;color:var(--accent-ink);background:var(--accent-soft);padding:6px 12px;border-radius:999px;font-family:"IBM Plex Mono",ui-monospace,monospace;}
+  .linklist a{font-size:14px;font-weight:600;color:var(--accent-ink);background:var(--accent-soft);padding:6px 12px;border-radius:999px;font-family:"IBM Plex Mono",ui-monospace,monospace;text-decoration:none;border:1px solid transparent;}
+  .linklist a:hover,.linklist a:focus-visible{border-color:var(--accent);outline:none;}
+
+  ul.plain,ol.plain{margin:6px 0;padding-left:20px;}
+  ul.plain li,ol.plain li{margin-block:5px;font-size:15.5px;}
+  code{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:.9em;background:var(--code-bg);padding:1px 5px;border-radius:5px;}
+
+  .stack{display:flex;flex-direction:column;align-items:center;gap:6px;margin-block:14px;}
+  .stack div{border-radius:10px;padding:10px 14px;text-align:center;font-size:15px;background:var(--accent-soft);color:var(--text);}
+  .stack div:nth-child(1){width:100%;font-weight:800;}
+  .stack div:nth-child(2){width:82%;}
+  .stack div:nth-child(3){width:64%;background:var(--surface-2);}
+  .stack div:nth-child(4){width:46%;background:var(--surface-2);color:var(--text-muted);}
+
+  .faq{border:1px solid var(--border);border-radius:12px;background:var(--surface);margin-block:8px;}
+  .faq summary{cursor:pointer;padding:12px 16px;font-weight:700;font-size:15.5px;}
+  .faq summary:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;border-radius:12px;}
+  .faq div{padding:0 16px 14px;font-size:15.5px;color:var(--text-muted);}
+
+  .skip{display:inline-block;font-size:12.5px;font-weight:700;color:var(--text-muted);border:1px solid var(--border);border-radius:6px;padding:1px 8px;margin-left:8px;vertical-align:middle;}
+
+  .solo{margin-block:32px;border-radius:16px;border:2px solid color-mix(in srgb, var(--warn) 45%, var(--border));background:var(--surface);overflow:hidden;}
+  .solo-head{background:var(--warn-soft);padding:14px 18px;}
+  .solo-head .tag{font-size:13px;font-weight:800;letter-spacing:.06em;color:var(--warn);}
+  .solo-head h3{font-size:21px;font-weight:800;margin-top:4px;}
+  .solo-body{padding:16px 18px 20px;}
+  .solo-body h4{font-size:16.5px;font-weight:700;margin:18px 0 8px;}
+  .checklist{list-style:none;margin:8px 0;padding:0;}
+  .checklist li{margin-block:4px;}
+  .checklist label{display:flex;align-items:flex-start;gap:10px;padding:9px 10px;border-radius:9px;cursor:pointer;font-size:15.5px;border:1px solid transparent;}
+  .checklist label:hover{background:var(--surface-2);}
+  .checklist input[type="checkbox"]{width:19px;height:19px;flex:0 0 auto;margin-top:1px;accent-color:var(--good);cursor:pointer;}
+  .checklist input[type="checkbox"]:checked ~ span{color:var(--text-muted);text-decoration:line-through;}
+  .checklist label:has(input:checked){background:var(--good-soft);border-color:color-mix(in srgb, var(--good) 30%, var(--border));}
+  footer{margin-top:40px;padding-top:20px;border-top:1px solid var(--border);color:var(--text-muted);font-size:14.5px;}
+  @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;}}
+  html{scroll-behavior:smooth;}
+
+  /* 8회차 전용 — 배포 방식 비교 카드 */
+  .mailrow{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-block:14px;}
+  @media (max-width:560px){.mailrow{grid-template-columns:1fr;}}
+  .mailcard{border-radius:14px;padding:18px;border:1px solid var(--border);background:var(--surface);text-align:center;}
+  .mailcard .name{font-weight:800;font-size:17px;margin-bottom:4px;}
+  .mailcard.on{background:var(--accent-soft);border-color:color-mix(in srgb, var(--accent) 35%, var(--border));}
+  .mailcard .name.ink{color:var(--accent-ink);}
+  .mailcard .d{font-size:14.5px;color:var(--text-muted);margin-top:6px;}
+</style>
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=IBM+Plex+Sans+KR:wght@600;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+
+<a href="index.html" style="position:fixed;top:12px;left:12px;z-index:50;font:600 13px 'Noto Sans KR',sans-serif;color:var(--accent-ink);background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:6px 14px;text-decoration:none;box-shadow:0 1px 4px rgba(0,0,0,.12);">← 전체 커리큘럼</a>
+<div class="wrap">
+  <header class="top">
+    <span class="eyebrow">AI 에이전트 과정 · Agent1 · 캡스톤</span>
+    <h1>8회차 — 그린컵 신제품 랜딩페이지</h1>
+    <p class="sub">지금까지 배운 도구를 총동원해서, 기획부터 제작·배포까지 한 번에 끝내는 캡스톤</p>
+  </header>
+
+  <nav class="jump" aria-label="섹션 이동">
+    <a class="part" href="#part1">PART 1 기획</a>
+    <a href="#s1">오늘 만드는 것</a>
+    <a href="#s1b">출시 근거 데이터</a>
+    <a href="#s1c">고객 리뷰 확인</a>
+    <a href="#s2">랜딩페이지 기획 4요소</a>
+    <a class="part" href="#part2">PART 2 제작</a>
+    <a href="#s3">페이지 구성 정하기</a>
+    <a href="#s4">실제로 만들기</a>
+    <a class="part" href="#part3">PART 3 배포</a>
+    <a href="#s5">배포 방식 이해하기</a>
+    <a href="#s6">GitHub Pages로 공개하기</a>
+    <a class="part" href="#solo">개인 실습</a>
+  </nav>
+
+  <!-- ===================== PART 1 ===================== -->
+  <div class="part-banner" id="part1">
+    <div class="t">PART 1</div>
+    <h2>기획 — 무엇을, 왜 만드는가</h2>
+  </div>
+
+  <section class="period" id="s1">
+    <div class="period-head"><h2>오늘 만드는 것</h2></div>
+
+    <div class="block">
+      <p>그린컵 마케팅팀에 신제품 <b>민트색 스테인리스 텀블러(350ml)</b>가 곧 나옵니다. 오늘은 이 신제품을 알리는 <b>사전예약 랜딩페이지</b> 하나를 처음부터 끝까지 완성합니다. 기획서 한 장으로 시작해서, 실제로 인터넷에 공개된 페이지까지 만드는 게 오늘의 목표입니다.</p>
+      <div class="flow">
+        <div class="flow-step hl"><div class="flow-num">1</div><div class="flow-t">기획</div><div class="flow-d">무엇을 어떻게 보여줄지 정하기</div></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step hl"><div class="flow-num">2</div><div class="flow-t">제작</div><div class="flow-d">실제 페이지로 만들기</div></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step hl"><div class="flow-num">3</div><div class="flow-t">배포</div><div class="flow-d">아무나 볼 수 있게 공개하기</div></div>
+      </div>
+      <p class="muted">지금까지 배운 것들이 오늘 전부 재료로 쓰입니다 — Project에 정리해둔 그린컵 자료, 데이터 정리·조사 방법, HTML 페이지 만드는 법, 로컬 폴더 다루는 법, 그리고 준비해 둔 신제품 이미지까지 전부요.</p>
+    </div>
+  </section>
+
+  <section class="period" id="s1b">
+    <div class="period-head"><h2>출시 근거 데이터 살펴보기</h2></div>
+
+    <div class="block">
+      <p>기획은 "그럴듯한 느낌"이 아니라 <b>근거</b>에서 출발해야 설득력이 생깁니다. 왜 하필 "민트색"인지부터, 데이터로 확인하고 시작합니다.</p>
+      <div class="linklist">
+        <a href="files/lesson8/환불로그.xlsx" download>환불로그.xlsx ⬇</a>
+        <a href="files/lesson8/상품별_매출.xlsx" download>상품별_매출.xlsx ⬇</a>
+      </div>
+    </div>
+
+    <div class="lab">
+      <div class="lab-head"><span class="lab-no">실습 1</span><h3>데이터에서 출시 근거 뽑기</h3></div>
+      <div class="lab-body">
+        <div class="callout tip"><div class="k">첨부 — 새 대화에서 두 파일</div>그린컵 Project 안에서 <b>새 대화</b>를 열고, <b>환불로그.xlsx</b>와 <b>상품별_매출.xlsx</b>을 <b>대화창에 첨부</b>하세요(Project 지식에는 올리지 않습니다).</div>
+        <p>그린컵 Project 안에서, 올해 상반기 <code>환불로그</code>와 <code>상품별_매출</code> 데이터를 첨부해 물어봅니다.</p>
+        <div class="prompt"><div class="pt">출시 근거 뽑기<button class="copy" type="button">복사</button></div><pre>첨부한 환불로그와 상품별_매출 데이터를 보고, 이번에 낼 신제품(민트색 스테인리스 텀블러)의 출시 근거로 쓸 만한 부분을 찾아줘.
+환불 사유 중 가장 큰 항목이 뭔지, 그리고 그게 어떤 상품에서 많이 나왔는지 짚어주고, 그 상품의 1월 대비 6월 매출이 어떻게 변했는지도 같이 봐줘.
+"데이터 → 인사이트 → 액션" 세 줄로 정리해줘.</pre></div>
+        <ul class="check"><li>근거로 든 숫자가 실제 데이터와 일치하는지</li><li>같은 불만이 다른 문장으로 나뉘어 있지는 않은지 환불로그를 직접 훑어봤는지</li><li>"인사이트"가 숫자를 그대로 반복한 게 아니라 해석을 담고 있는지</li></ul>
+        <details class="faq"><summary>정답 확인 — 숨은 함정 포함</summary><div>
+          <p><b>숨은 함정:</b> 환불 사유는 같은 불만도 문장이 제각각입니다. 문장을 그대로 세면 "단순 변심"(8건)과 "색이 너무 화려해서 들고 다니기 부담됨"(8건)이 동률이라, AI가 "단순 변심이 1위"라고 답할 수 있습니다. 그렇게 나왔다면 사유 문장을 그대로 센 것입니다. "비슷한 사유는 하나로 묶어서 다시 세어줘"라고 고치게 하세요.</p>
+          <p><b>환불 사유 1위는 "색상 관련"(36.0%, 50건 중 18건)</b> — "색이 너무 튀어서 사무실에서 쓰기 민망함" 같은 사유가 반복됩니다. 집중된 상품은 <b>비비드 오렌지(10건)</b>와 <b>네온 옐로우(8건)</b>, 둘 다 쨍한 원색 라인입니다.</p>
+          <div class="table-wrap"><table>
+            <tr><th>상품</th><th>1월 매출</th><th>6월 매출</th><th>변화</th></tr>
+            <tr><td>비비드 오렌지 텀블러</td><td class="num">6,300,000원</td><td class="num">3,450,000원</td><td class="num"><b>-45.2%</b></td></tr>
+            <tr><td>네온 옐로우 텀블러</td><td class="num">6,150,000원</td><td class="num">3,225,000원</td><td class="num"><b>-47.6%</b></td></tr>
+            <tr><td>클래식 블랙 텀블러</td><td class="num">5,400,000원</td><td class="num">6,840,000원</td><td class="num"><b>+26.7%</b></td></tr>
+          </table></div>
+          <p>색상 불만이 가장 많은 원색 라인의 매출이 반년 새 거의 반토막 났고, 반대로 무채색 라인(클래식 블랙)은 오히려 올랐습니다. <b>"튀지 않는 색"에 대한 수요</b>가 민트색 신제품의 출시 근거가 됩니다.</p>
+        </div></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="period" id="s1c">
+    <div class="period-head"><h2>고객 리뷰로 신뢰 확인하기</h2></div>
+
+    <div class="block">
+      <p>랜딩페이지에는 숫자 근거 말고도 <b>실제로 써본 사람들의 목소리</b>가 있으면 설득력이 확 올라갑니다. 그린컵 Project에 모아둔 리뷰 데이터를 다시 꺼내, 어떤 후기를 페이지에 실을지 직접 골라봅니다.</p>
+      <div class="linklist">
+        <a href="files/lesson8/리뷰덤프.xlsx" download>리뷰덤프.xlsx ⬇</a>
+      </div>
+    </div>
+
+    <div class="lab">
+      <div class="lab-head"><span class="lab-no">실습 2</span><h3>리뷰 데이터에서 후기 섹션 재료 뽑기</h3></div>
+      <div class="lab-body">
+        <div class="callout tip"><div class="k">첨부 — 새 대화에서 파일 1개</div>그린컵 Project 안에서 <b>새 대화</b>를 열고, <b>리뷰덤프.xlsx</b>을 <b>대화창에 첨부</b>하세요(Project 지식에는 올리지 않습니다).</div>
+        <p>그린컵 Project 안에서, <code>리뷰덤프</code> 데이터를 첨부해 물어봅니다.</p>
+        <div class="prompt"><div class="pt">후기 섹션 재료 뽑기<button class="copy" type="button">복사</button></div><pre>첨부한 리뷰 데이터에서 반복되는 긍정 주제와 부정 주제를 각각 뽑아줘.
+그 중에서 랜딩페이지 "고객 후기" 섹션에 쓸 수 있는 짧은 인용문 3~4개를 골라줘(각각 별점과 채널을 함께 적어서). 좋은 후기만 고르지 말고, 반복되는 불만(특히 색상 관련)도 하나는 포함해줘.
+그리고 채널(자사몰/네이버쇼핑/인스타그램/커뮤니티)이 섞이게 골라줘 — 후기 출처가 한쪽에 쏠리면 신뢰도가 떨어지니까.</pre></div>
+        <ul class="check"><li>골라온 인용문이 실제 데이터에 있는 내용과 맞는지</li><li>좋은 후기만 있지 않고 불만 후기도 하나 섞여 있는지</li><li>출처 채널이 한쪽에만 쏠려 있지 않은지</li></ul>
+        <details class="faq"><summary>정답 확인 — 실제 데이터 기준</summary><div>
+          <p>총 36건 중 채널 분포는 <b>인스타그램 12 · 네이버쇼핑 10 · 커뮤니티 8 · 자사몰 6</b>으로 한쪽에 쏠리지 않고 고르게 섞여 있습니다. 반복되는 긍정 주제는 <b>보온력</b>("아침에 담은 커피가 저녁까지 따뜻해요")과 <b>세척 편의</b>("입구가 넓어서 설거지할 때 손이 쑥 들어가요"). 반복되는 부정 주제는 역시 <b>색상</b>("색이 생각보다 너무 튀어서 회의 들어갈 때 민망해요")으로, 총 6건이 색상 불만입니다.</p>
+        </div></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="period" id="s2">
+    <div class="period-head"><h2>랜딩페이지 기획 4요소</h2></div>
+
+    <div class="block">
+      <p>아무 페이지나 예쁘게 만든다고 되는 게 아닙니다. <b>보는 사람이 이 페이지를 보고 무엇을 하길 바라는지</b>부터 정하고 시작해야 합니다. 기획 단계에서 반드시 정하고 가야 할 네 가지입니다.</p>
+      <div class="table-wrap"><table>
+        <tr><th>요소</th><th>질문</th><th>그린컵 신제품 예시</th></tr>
+        <tr><td><b>① 목표</b></td><td>이 페이지로 뭘 이루고 싶나</td><td>출시 전 사전예약 신청 받기</td></tr>
+        <tr><td><b>② 타겟</b></td><td>누가 보러 오나</td><td>20~40대, 환경에 관심 있는 직장인</td></tr>
+        <tr><td><b>③ 핵심 메시지</b></td><td>한 문장으로 뭐라고 설득할까</td><td>기존 라인 색상 불만을 해결한, 조용하고 단정한 민트 텀블러</td></tr>
+        <tr><td><b>④ 행동유도(CTA)</b></td><td>보고 나서 뭘 누르게 할까</td><td>"사전예약 신청하기" 버튼</td></tr>
+      </table></div>
+      <div class="callout warn"><div class="k">이 넷이 빠지면</div>예쁜 페이지는 나오는데 <b>누구를 위한 것인지, 봐서 뭘 하면 되는지</b>가 없는 페이지가 됩니다. 제작 단계에서 아무리 다듬어도 기획이 비어 있으면 결과가 흔들립니다.</div>
+    </div>
+
+    <div class="block">
+      <h4>준비물 — 신제품 이미지</h4>
+      <div class="linklist">
+        <a href="files/lesson8/그린컵_신제품_이미지.zip" download>그린컵_신제품_이미지.zip ⬇</a>
+      </div>
+      <p class="muted">상단 배너 1장, 제품 소개 이미지 4장(보온성·세척·친환경 소재·구매 안내), 로고 1장이 들어 있습니다. 6회차에서 배운 방식으로 만들어 둔 이미지들이고, 오늘은 이걸 실제 페이지에 넣습니다. 내려받아서 압축을 풀어 두세요.</p>
+    </div>
+
+    <div class="lab">
+      <div class="lab-head"><span class="lab-no">실습 3</span><h3>기획 문서 뽑기</h3></div>
+      <div class="lab-body">
+        <div class="callout tip"><div class="k">첨부 — 새 대화, 올릴 파일 없음</div>그린컵 Project 안에서 <b>새 대화</b>를 열고 아래 프롬프트를 입력합니다. 새로 올릴 파일은 없습니다.</div>
+        <p>그린컵 Project 안에서 새 대화를 열고, 아래 프롬프트로 기획 4요소를 정리합니다. <b>핵심 메시지는 Claude가 여러 안을 제안하게 하고, 그 중 내 마음에 드는 걸 직접 고릅니다</b> — 여기서 고른 문구가 이후 실습에서 계속 쓰이기 때문에, 같은 자료로 시작해도 사람마다 결과가 달라지기 시작하는 지점입니다.</p>
+        <div class="prompt"><div class="pt">기획 4요소 정리<button class="copy" type="button">복사</button></div><pre>그린컵 신제품(민트색 스테인리스 텀블러, 350ml, 친환경 컨셉)의 사전예약 랜딩페이지를 만들려고 해.
+타겟은 20~40대, 환경에 관심 있는 직장인이고, 방금 확인한 "색상 불만 해결"을 핵심 근거로 삼고 싶어.
+
+핵심 메시지(한 문장 카피)를 서로 느낌이 다르게 3안 제안해줘 — 예를 들어 담백하게 사실만 말하는 버전, 감성적으로 와닿는 버전, 재치 있게 눈길을 끄는 버전처럼. 그 중 하나를 내가 고를게.
+그리고 목표·타겟·행동유도(CTA)도 표로 함께 정리해주고, 페이지에 꼭 들어가야 할 섹션도 5~6개 안팎으로 제안해줘.</pre></div>
+        <ul class="check"><li>3안이 실제로 서로 다른 느낌인지(토씨만 바꾼 게 아닌지)</li><li>내가 고른 메시지가 타겟·목표와 어긋나지 않는지</li><li>제안된 섹션이 너무 많지 않은지(5개 안팎이 적당)</li></ul>
+        <details class="faq"><summary>정답 확인 — 이런 결과면 정상</summary><div>
+          <p>정해진 정답은 없습니다. 3안이 담백·감성·재치처럼 <b>서로 다르게 읽히고</b>, 표의 타겟이 "20~40대 직장인", 근거가 "색상 불만 해결"로 앞 실습 결과와 이어지면 잘 나온 것입니다. 3안이 단어만 바꾼 비슷한 문장이면 "세 안을 서로 확실히 다른 느낌으로 다시 써줘"라고 요청하세요.</p>
+        </div></details>
+      </div>
+    </div>
+
+    <div class="lab">
+      <div class="lab-head"><span class="lab-no">실습 3-1</span><h3>디자인 무드 고르기</h3></div>
+      <div class="lab-body">
+        <div class="callout tip"><div class="k">첨부 — 실습 3의 대화에서 이어서</div><b>실습 3의 대화에서 이어서</b> 진행합니다. 새로 올릴 파일은 없습니다.</div>
+        <p>색상·톤도 미리 정해주지 않습니다. <b>실습 3와 같은 그린컵 Project 대화 안에서 이어서</b> 묻습니다 — 2회차에서 올려둔 브랜드보이스 자료가 이 Project의 모든 대화에 자동으로 딸려오기 때문에, 파일을 따로 첨부하지 않아도 "그린컵 브랜드 톤"을 Claude가 이미 알고 있습니다. 방금 고른 핵심 메시지에 어울리는 무드를 제안받고, 직접 하나를 고릅니다.</p>
+        <div class="prompt"><div class="pt">무드 3안 제안받기<button class="copy" type="button">복사</button></div><pre>방금 고른 핵심 메시지 "[여기에 내가 고른 문구를 붙여넣기]"에 어울리는 디자인 무드를 서로 다른 느낌으로 3가지 제안해줘.
+각각 주 색상 2~3개와, 어떤 분위기인지 한 줄 설명을 붙여줘. 그린컵 브랜드 톤(과장 없는 친환경 느낌)에서 크게 벗어나지 않게.</pre></div>
+        <p class="muted">예: 민트·아이보리 중심의 차분한 무드 / 딥그린·우드톤의 내추럴한 무드 / 민트·차콜의 모던한 무드 — 어떤 걸 고르든 정답은 없습니다.</p>
+        <details class="faq"><summary>정답 확인 — 이런 결과면 정상</summary><div>
+          <p>무드 3안이 각각 <b>주 색상 2~3개와 한 줄 설명</b>을 갖고 있고, 그린컵의 과장 없는 톤에서 벗어나지 않으면 됩니다. 고른 무드의 색상과 설명은 기획서 파일에 그대로 적어두세요. 다음 단계에서 페이지 색이 여기서 결정됩니다.</p>
+        </div></details>
+      </div>
+    </div>
+
+    <div class="lab">
+      <div class="lab-head"><span class="lab-no">실습 3-2</span><h3>제작용 폴더 준비하기</h3></div>
+      <div class="lab-body">
+        <div class="callout tip"><div class="k">첨부 — 같은 Project에서 이어서, 작업 폴더 준비</div>같은 그린컵 Project 안에서 계속 진행합니다. 페이지를 만들 컴퓨터의 <b>새 폴더</b>를 준비하고, 대화창에 파일을 첨부하는 대신 기획서 파일을 직접 만들어 그 폴더에 넣습니다.</div>
+        <p>여기서부터는 채팅 답변을 받는 데서 한 걸음 나아가, 컴퓨터의 <b>폴더에 실제 파일</b>을 만드는 작업입니다. Project(베타)에서는 Claude Code도 바로 쓸 수 있어서, 7회차에서 Code 탭으로 옮겨 가서 하던 일을 탭을 옮기지 않고 <b>같은 Project 안에서</b> 이어가면 됩니다. 새 폴더(예: <code>greencup-landing</code>)를 하나 만들고, 그 안에 두 가지를 넣습니다.</p>
+        <ol class="plain">
+          <li><b>기획서 파일</b> — 지금까지 그린컵 Project 대화에서 나온 내용(실습1의 출시 근거 핵심 수치, 실습2에서 고른 후기 인용문, 실습3의 기획 4요소, 실습3-1에서 고른 디자인 무드)을 텍스트 파일 하나로 저장합니다. Claude에게 "지금까지 정리한 내용을 하나의 텍스트 파일로 정리해줘"라고 요청해서 받은 걸 그대로 저장하면 됩니다.</li>
+          <li><b>이미지 파일</b> — 준비물의 <b>그린컵_신제품_이미지.zip</b>을 먼저 압축을 풀고, 안의 배너·제품 소개 이미지·로고 파일을 같은 폴더에 복사해 넣습니다.</li>
+        </ol>
+        <ul class="check"><li>기획서 파일에 실습1~3-1의 내용이 전부 들어있는지(빠진 게 있으면 다음 단계에서 Claude Code가 모름)</li><li>이미지 파일이 전부 폴더 안에 들어왔는지</li></ul>
+        <details class="faq"><summary>정답 확인 — 폴더가 이렇게 보이면 정상</summary><div>
+          <p>폴더 안에 <b>기획서 텍스트 파일 1개와 이미지(배너 1장·제품 소개 이미지 4장·로고)</b>가 있으면 됩니다. 기획서를 열었을 때 실습 1의 수치, 실습 2의 후기 인용문, 실습 3의 기획 4요소와 핵심 메시지, 실습 3-1의 무드가 모두 보여야 합니다. 하나라도 빠졌다면 앞 실습의 Project 대화로 돌아가 "빠진 ○○도 기획서에 넣어서 다시 정리해줘"라고 해서 새로 저장하세요.</p>
+        </div></details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== PART 2 ===================== -->
+  <div class="part-banner" id="part2">
+    <div class="t">PART 2</div>
+    <h2>제작 — 실제 페이지로 만들기</h2>
+  </div>
+
+  <section class="period" id="s3">
+    <div class="period-head"><h2>페이지 구성 정하기</h2></div>
+
+    <div class="block">
+      <p>5회차에서 회의록·인포그래픽을 HTML로 만들어봤습니다. 오늘은 거기에 <b>신청서(폼)</b>가 하나 더 붙습니다. 일반적인 신제품 랜딩페이지는 아래 순서로 구성합니다.</p>
+      <div class="cards">
+        <div class="card"><div class="k">① 상단 배너</div><div class="v">제품 이미지 + 핵심 메시지 한 줄</div></div>
+        <div class="card"><div class="k">② 제품 소개</div><div class="v">특징 3~4개, 제품 소개 이미지 활용</div></div>
+        <div class="card"><div class="k">③ 데이터로 보는 이유</div><div class="v">환불 사유 그래프 — 왜 이 색을 냈는지 근거로 보여주기</div></div>
+        <div class="card"><div class="k">④ 고객 후기</div><div class="v">실제 리뷰 데이터에서 뽑은 인용문 3~4개</div></div>
+        <div class="card"><div class="k">⑤ 사전예약 폼</div><div class="v">이름·연락처(또는 이메일) 입력 + 버튼</div></div>
+        <div class="card"><div class="k">⑥ 하단</div><div class="v">그린컵 로고·안내 문구</div></div>
+      </div>
+      <div class="callout tip"><div class="k">지난 시간과 달라지는 점</div>지금까지 만든 HTML 페이지는 '보여주기'만 했다면, 오늘은 <b>⑤ 사전예약 폼</b>처럼 사람이 뭔가를 <i>입력하고 제출</i>하는 부분과, <b>③ 데이터 인포그래픽·④ 고객 후기</b>처럼 근거·목소리를 함께 보여주는 부분이 새로 생깁니다.</div>
+    </div>
+  </section>
+
+  <section class="period" id="s4">
+    <div class="period-head"><h2>실제로 만들기</h2></div>
+
+    <div class="lab">
+      <div class="lab-head"><span class="lab-no">실습 4</span><h3>랜딩페이지 초안 만들기</h3></div>
+      <div class="lab-body">
+        <div class="callout tip"><div class="k">첨부 — 같은 Project에서 Claude Code, 올릴 파일 없음</div>같은 Project 안에서 실습 3-2에서 준비한 폴더를 Claude Code로 엽니다. 새로 올릴 파일은 없습니다.</div>
+        <p>실습 3-2에서 준비한 폴더를, <b>같은 Project 안에서 Claude Code</b>로 엽니다(탭을 옮길 필요가 없습니다). 여기서부터는 채팅 답변이 아니라 Claude Code에게 폴더 안의 기획서·이미지를 읽고 실제 페이지를 만들게 시킵니다. 7회차에서 배운 권한 모드를 <b>수동</b> 또는 <b>계획</b>으로 두면, 작업을 시킬 때 Claude Code가 먼저 "이렇게 만들겠습니다"라는 계획을 보여줍니다 — 내용을 확인하고 Accept해야 진행됩니다. 처음 인터넷에 공개하는 배포는 직접 하고, 공개한 뒤 <b>고쳐서 다시 반영하는 일</b>은 실습 6-1에서 Claude Code로 해봅니다.</p>
+        <div class="prompt"><div class="pt">랜딩페이지 제작<button class="copy" type="button">복사</button></div><pre>이 폴더 안의 기획서 파일과 이미지들을 읽고, 그 내용대로 그린컵 신제품 사전예약 랜딩페이지를 HTML 한 장으로 만들어줘.
+배너 이미지, 제품 소개 이미지 4장, 로고를 활용하고, 섹션은 상단 배너 → 제품 소개 → 데이터로 보는 이유(기획서의 환불 사유 비중을 막대그래프로) → 고객 후기(기획서에 적힌 인용문 3~4개, 별점과 함께) → 사전예약 폼(이름·이메일 입력칸과 '사전예약 신청하기' 버튼) → 하단 순서로 만들어줘.
+기획서에 적힌 핵심 메시지와 디자인 무드를 그대로 반영해줘.
+핵심 메시지는 상단 배너 이미지의 빈 공간에 글자로 얹어줘. 제품 소개 이미지는 설명 글 옆에 나란히 놓되, 이미지가 잘리거나 찌그러지지 않게 비율을 유지해줘.</pre></div>
+        <ul class="check"><li>Claude Code가 보여준 계획에 기획서 내용(핵심 메시지·무드·근거 수치)이 반영돼 있는지 Accept 전에 확인했는지</li><li>완성된 페이지에 내가 고른 색·분위기가 실제로 드러나는지</li></ul>
+        <p class="muted">지금 단계에서는 폼에 버튼을 눌러도 아직 아무 데도 저장되지 않습니다. 저장 기능은 오늘 다루지 않습니다(PART 3 참고).</p>
+        <div class="callout tip"><div class="k">결과가 다 다른 게 정상입니다</div>데이터(환불 사유 비중, 리뷰 인용문)는 전원이 똑같이 씁니다 — 근거는 흔들리면 안 되니까요. 하지만 핵심 메시지 문구와 색·분위기는 각자 골랐기 때문에, 완성된 페이지의 느낌은 사람마다 다르게 나옵니다. 옆자리와 결과물을 비교해보면서, 같은 자료로도 얼마나 다른 인상을 줄 수 있는지 확인해보세요.</div>
+        <details class="faq"><summary>정답 확인 — 이런 페이지면 정상</summary><div>
+          <p>섹션 6개(배너·제품 소개·데이터·후기·폼·하단)가 순서대로 있고, 환불 사유 막대그래프의 <b>색상 관련이 36%로 가장 길어야</b> 합니다. 후기는 기획서에 적은 인용문 그대로여야 하며(새로 지어내면 안 됩니다), 폼에는 이름·이메일 칸과 '사전예약 신청하기' 버튼이 있어야 합니다. 숫자나 인용문이 기획서와 다르면 "기획서의 원문 그대로 다시 써줘"라고 고치게 하세요. 이미지가 안 보이면 같은 폴더에 있는지부터 확인합니다.</p>
+        </div></details>
+      </div>
+    </div>
+
+    <div class="lab">
+      <div class="lab-head"><span class="lab-no">실습 5</span><h3>자료 폴더 정리하기</h3></div>
+      <div class="lab-body">
+        <div class="callout tip"><div class="k">첨부 — 실습 4와 같은 폴더·세션</div><b>같은 Claude Code 폴더</b>에서 이어서 진행합니다. 새로 올릴 파일은 없습니다.</div>
+        <p>계속 같은 Claude Code 폴더 안에서, 이번엔 파일 구조를 정리합니다. 폴더가 정리돼 있으면 다음 단계(배포)에서 훨씬 수월합니다.</p>
+        <div class="prompt"><div class="pt">폴더 정리 요청<button class="copy" type="button">복사</button></div><pre>이 폴더의 파일들을 정리해줘. 방금 만든 랜딩페이지 HTML은 폴더 맨 위에 index.html 이름으로 두고, 이미지는 images 폴더에 모아줘.
+파일명은 영문·소문자·하이픈으로 통일하고(나중에 인터넷에 올릴 때 한글 파일명은 문제가 될 수 있어서), 페이지 안의 이미지 경로도 바뀐 위치에 맞게 고쳐줘.</pre></div>
+        <ul class="check"><li>이미지 경로가 바뀐 만큼 페이지 안의 이미지가 잘 보이는지</li><li>파일명에 띄어쓰기·한글이 남아있지 않은지</li><li>랜딩페이지가 폴더 맨 위에 <code>index.html</code>이라는 이름으로 있는지(배포할 때 이 이름이어야 주소로 바로 열립니다)</li></ul>
+        <details class="faq"><summary>정답 확인 — 정리가 끝난 모습</summary><div>
+          <p>폴더가 <code>index.html</code> 하나와 <code>images</code> 폴더(안에 영문 파일명 이미지들)로 보이면 정상입니다. <code>index.html</code>을 더블클릭해 열었을 때 이미지가 깨지지 않아야 합니다. 이미지가 깨졌다면 경로가 안 고쳐진 것이니 "index.html을 열어서 이미지 경로가 images 폴더와 맞는지 확인하고 고쳐줘"라고 다시 시키세요.</p>
+        </div></details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== PART 3 ===================== -->
+  <div class="part-banner" id="part3">
+    <div class="t">PART 3</div>
+    <h2>배포 — 세상에 공개하기</h2>
+  </div>
+
+  <section class="period" id="s5">
+    <div class="period-head"><h2>배포 방식 이해하기</h2></div>
+
+    <div class="block">
+      <p>배포에는 성격이 다른 두 가지가 있습니다. <b>페이지를 보여주는 것</b>과 <b>신청서를 받아서 쌓아두는 것</b>은 완전히 다른 일이기 때문입니다. 오늘은 그중 <b>페이지를 보여주는 것</b>을 GitHub Pages로 완성합니다.</p>
+      <div class="table-wrap"><table>
+        <tr><th></th><th>GitHub Pages</th></tr>
+        <tr><td>역할</td><td>페이지 공개</td></tr>
+        <tr><td>오늘 쓰는 곳</td><td>완성한 랜딩페이지 전체</td></tr>
+        <tr><td>사람이 입력한 내용</td><td>저장 안 됨</td></tr>
+        <tr><td>비용(오늘 실습 규모)</td><td>무료</td></tr>
+      </table></div>
+      <div class="callout tip"><div class="k">더 나아가서 — 신청 내용까지 쌓아두려면</div>사전예약 폼에 입력된 내용을 실제로 저장해서 목록으로 확인하려면 <b>Firebase</b> 같은 저장 창고 서비스를 추가로 연결해야 합니다. 오늘은 다루지 않지만, "페이지 공개"와 "데이터 저장"은 서로 다른 일이라는 것만 기억해두면 됩니다.</div>
+      <p class="muted">5회차에서 "볼 수만 있는 페이지 vs 저장되는 페이지"로 짧게 짚었던 부분이 바로 이 둘의 차이입니다.</p>
+    </div>
+  </section>
+
+  <section class="period" id="s6">
+    <div class="period-head"><h2>GitHub Pages로 공개하기</h2></div>
+
+    <div class="block">
+      <p>GitHub은 파일을 올려두는 저장소이고, GitHub Pages는 그 저장소 안의 페이지를 <b>실제 웹 주소로 열어주는 기능</b>입니다. 처음 공개는 GitHub 사이트에서 폴더를 끌어다 놓는 것으로 직접 합니다. 공개한 뒤에 페이지를 고쳐서 다시 반영하는 일은 Claude Code가 맡습니다(실습 6-1).</p>
+    </div>
+
+    <div class="lab">
+      <div class="lab-head"><span class="lab-no">실습 6</span><h3>랜딩페이지 배포하기</h3></div>
+      <div class="lab-body">
+        <div class="callout tip"><div class="k">첨부 — 정리해 둔 폴더를 직접 올립니다</div>Claude에게 올리는 파일은 없습니다. 실습 5에서 정리한 폴더(<code>index.html</code>과 <code>images</code>)를 GitHub 사이트에 직접 올립니다.</div>
+        <p class="muted">아래 화면은 GitHub이 영어로 보일 때의 모습입니다. <b>빨간 사각형</b>이 누르거나 고를 곳이고, 아이디 부분은 가려 두었습니다(내 화면에는 내 아이디가 보입니다).</p>
+        <ol class="plain">
+          <li><b>GitHub 가입·로그인</b> — github.com에서 계정을 만들고 로그인합니다. 이미 있으면 로그인만 합니다.</li>
+          <li><b>저장소 만들기</b> — 오른쪽 위 <b>+</b> → <b>New repository</b> → 이름 입력(영문 소문자, 예: <code>greencup-landing</code>) → <b>Public</b> 유지 → <b>Add a README file</b> 켜기 → <b>Create repository</b><img src="files/lesson8/github/1_new_repo.png" alt="저장소 이름 입력, Public, Add a README file 켜기, Create repository 버튼에 빨간 사각형" loading="lazy" style="display:block;width:100%;max-width:720px;height:auto;margin:10px 0 6px;border:1px solid var(--border);border-radius:10px;"></li>
+          <li><b>파일 올리기</b> — <b>Add file → Upload files</b>에서 <code>index.html</code>과 <code>images</code> 폴더를 끌어다 놓기 → 올라간 목록을 확인하고 <b>Commit changes</b><img src="files/lesson8/github/2_add_file_menu.png" alt="Add file 메뉴에서 Upload files를 누르는 화면" loading="lazy" style="display:block;width:100%;max-width:720px;height:auto;margin:10px 0 6px;border:1px solid var(--border);border-radius:10px;"><img src="files/lesson8/github/3_upload_commit.png" alt="올라간 파일 목록과 Commit changes 버튼" loading="lazy" style="display:block;width:100%;max-width:720px;height:auto;margin:10px 0 6px;border:1px solid var(--border);border-radius:10px;"></li>
+          <li><b>공개 켜기</b> — 저장소의 <b>Settings → Pages</b> → Source는 <b>Deploy from a branch</b> → Branch는 <b>main</b>, 폴더는 <b>/ (root)</b> 선택 → <b>Save</b><img src="files/lesson8/github/4_pages_settings.png" alt="Settings의 Pages에서 Deploy from a branch, main, / (root), Save를 고르는 화면" loading="lazy" style="display:block;width:100%;max-width:720px;height:auto;margin:10px 0 6px;border:1px solid var(--border);border-radius:10px;"></li>
+          <li><b>주소 확인</b> — 1~2분 뒤 같은 화면 위쪽에 <code>https://내아이디.github.io/저장소이름/</code> 주소가 나타납니다. 그 주소로 들어가 봅니다.<img src="files/lesson8/github/5_site_live.png" alt="Pages 화면 위쪽에 Your site is live at 주소가 나온 화면" loading="lazy" style="display:block;width:100%;max-width:720px;height:auto;margin:10px 0 6px;border:1px solid var(--border);border-radius:10px;"></li>
+        </ol>
+        <ul class="check"><li>알려준 주소로 접속했을 때 이미지·글자가 제대로 보이는지</li><li>스마트폰으로도 같은 주소가 열리는지(다른 사람에게 주소를 보내 확인해도 좋습니다)</li></ul>
+        <details class="faq"><summary>정답 확인 — 안 열리거나 깨질 때</summary><div>
+          <p><b>404가 뜬다:</b> 처음 1~2분은 정상입니다. 계속 그렇다면 <code>index.html</code>이 저장소 맨 위(폴더 안이 아니라)에 올라갔는지, Pages의 Branch가 main / root인지 확인합니다.<br><b>글자는 보이는데 이미지가 깨진다:</b> <code>images</code> 폴더가 같이 올라갔는지, 이미지 파일명이 한글·띄어쓰기가 아닌지 확인합니다. 고친 뒤에는 파일을 다시 올려(같은 이름이면 덮어쓰기) <b>Commit changes</b> 하면 됩니다.<br><b>수정하고 싶다:</b> Claude Code로 폴더의 파일을 고친 뒤, 같은 방법으로 다시 업로드합니다.</p>
+        </div></details>
+      </div>
+    </div>
+
+    <div class="lab">
+      <div class="lab-head"><span class="lab-no">실습 6-1</span><h3>공개한 페이지 고쳐서 다시 반영하기</h3></div>
+      <div class="lab-body">
+        <div class="callout tip"><div class="k">첨부 — 실습 5의 Claude Code 폴더에서 이어서, 올릴 파일 없음</div>실습 4·5에서 쓴 <b>같은 Claude Code 폴더</b>에서 이어서 합니다. 새로 올릴 파일은 없습니다. 이 컴퓨터에 <b>Git</b>이 설치돼 있어야 합니다(7회차에서 설치한 것 그대로 쓰면 됩니다).</div>
+        <p>공개한 페이지는 한 번 올리고 끝이 아니라, 고칠 때마다 다시 반영해야 합니다. 처음 공개는 웹에서 직접 했지만, <b>이후 수정은 Claude Code가 고치고 GitHub에 올리는 것까지</b> 해줍니다. 먼저 내 폴더를 방금 만든 저장소와 이어 줍니다. 저장소 주소는 GitHub 저장소 화면의 초록색 <b>Code</b> 버튼에서 복사합니다.</p>
+        <div class="prompt"><div class="pt">① 폴더를 내 저장소와 연결<button class="copy" type="button">복사</button></div><pre>이 폴더는 내 GitHub 저장소(여기에 주소 붙여넣기)에 웹에서 파일을 올려 공개해 둔 상태야. 이 폴더를 그 저장소와 연결해서, 앞으로 내가 고친 내용을 그 저장소에 올릴 수 있게 설정해줘. 저장소에 이미 올라가 있는 파일과 이 폴더의 파일이 겹쳐도 내 폴더의 파일이 사라지지 않게 해줘. 설정이 끝나면 어떻게 연결됐는지 쉬운 말로 알려줘.</pre></div>
+        <div class="callout warn"><div class="k">처음 올릴 때 GitHub 로그인 창이 뜹니다</div>처음 한 번, 브라우저에 GitHub 로그인·허용 창이 뜹니다. 이 로그인은 <b>Claude가 아니라 내가 직접</b> 합니다. 한 번 하면 이 컴퓨터에 저장돼 다음부터는 뜨지 않습니다. 창이 안 보이면 작업표시줄이나 브라우저 뒤쪽을 확인하세요.</div>
+        <div class="prompt"><div class="pt">② 고치고 다시 반영하기<button class="copy" type="button">복사</button></div><pre>페이지에서 고치고 싶은 부분을 한 가지 정해서(예: 사전예약 버튼 문구, 핵심 메시지 한 줄, 가격 표시) 바꿔줘. 바꾸기 전에 어떤 부분을 어떻게 바꿀지 먼저 알려주고, 내가 확인하면 고쳐줘. 고친 뒤에는 그 내용을 내 GitHub 저장소에 올려줘.</pre></div>
+        <ul class="check"><li>Claude Code가 보여준 계획(어떤 파일을 어떻게 바꾸고 무엇을 올리는지)을 Accept 전에 읽어봤는지</li><li>1~2분 뒤 내 페이지 주소를 새로고침했을 때 바뀐 내용이 보이는지</li><li>GitHub 저장소 화면에서 방금 올린 기록이 새로 생겼는지</li><li>다른 부분이 의도치 않게 바뀌지 않았는지 페이지를 훑어봤는지</li></ul>
+        <details class="faq"><summary>정답 확인 — 안 올라가거나 안 바뀔 때</summary><div>
+          <p><b>로그인 창이 안 뜬다·올리기가 거절된다:</b> Claude Code에게 오류 메시지를 그대로 보여주고 "왜 안 됐는지 쉬운 말로 설명하고 고쳐줘"라고 합니다. 저장소 주소가 틀렸을 때도 같은 오류가 납니다.<br><b>올렸는데 페이지가 안 바뀐다:</b> 처음 반영에는 1~2분이 걸립니다. 그래도 같다면 브라우저 새로고침(Ctrl+F5)을 해 보고, GitHub 저장소에서 파일이 실제로 바뀌었는지 확인합니다.<br><b>끝내 안 될 때:</b> 실습 6에서 한 것처럼 GitHub 사이트에서 <b>Add file → Upload files</b>로 고친 <code>index.html</code>을 다시 올려도 같은 결과입니다.</p>
+        </div></details>
+      </div>
+    </div>
+
+    <div class="callout warn"><div class="k">신청 폼은 아직 저장되지 않습니다</div>지금 뜬 페이지에서 사전예약 버튼을 눌러도 아무 일도 일어나지 않습니다. 정상입니다 — GitHub Pages는 페이지를 보여줄 뿐, 입력한 내용을 받아서 저장하지는 않기 때문입니다. 실제 서비스로 운영하려면 Firebase 같은 저장 기능을 추가로 연결해야 합니다.</div>
+
+    <div class="callout tip"><div class="k">오늘 완성한 것</div>기획서 한 장으로 시작한 페이지가, 실제 주소를 가지고 인터넷에 공개됐습니다. 아무나 그 주소로 들어가 그린컵 신제품을 보고, 사전예약 폼까지 볼 수 있습니다.</div>
+  </section>
+
+  <section class="solo" id="solo">
+    <div class="solo-head">
+      <div class="tag">개인 실습 — 오늘 혼자 해보기</div>
+      <h3>사전예약 신청 데이터, 끝까지 혼자 정리하고 보고하기</h3>
+    </div>
+    <div class="solo-body">
+      <p>민트 텀블러 사전예약이 일주일간 진행됐습니다. 팀장님이 "목표 300명 달성했어? 어디서 들어왔어? 안내 메일은?"이라고 묻습니다. 어수선한 신청 목록에서 <b>실제 신청자가 몇 명인지 확정하고, 채널별 성과를 같은 기준으로 비교하고, 늦게 들어온 변경 요청까지 반영해서 보고</b>하는 것까지 혼자 끝내는 실습입니다. 7회차에서 배운 대로 폴더를 앱에 <b>연결</b>하고(Cowork), 원본은 건드리지 말고 결과는 새 파일로 저장하게 하면서 진행하세요.</p>
+
+      <h4>자료</h4>
+      <div class="linklist">
+        <a href="files/lesson8/8회차_사전예약정리_개인실습.zip" download>8회차_사전예약정리_개인실습.zip ⬇</a>
+      </div>
+
+      <div class="callout tip">
+        <div class="k">3단계로 잠겨 있습니다</div>
+        zip을 풀면 1단계 폴더만 열려 있고, 2단계·3단계는 비밀번호가 걸린 zip입니다. <b>앞 단계 정답 숫자가 다음 단계 비밀번호</b>입니다. 숫자가 하나라도 틀리면 열리지 않으니, 안 열리면 Claude에게 원본과 다시 대조하게 하세요. 먼저 <code>먼저_읽어주세요.txt</code>부터 읽으세요.
+      </div>
+      <div class="callout tip">
+        <div class="k">이 실습은 Cowork에서 합니다</div>
+        그린컵 Project 대화가 아니라, 압축을 푼 폴더를 앱에 연결해서 진행합니다. 파일은 대화창에 첨부하지 않고 폴더로 읽게 하세요. Cowork는 파일을 바꿀 때 따로 묻지 않으니, 지시문마다 "원본은 건드리지 말고 새 파일로 저장해줘"를 넣으세요.
+      </div>
+      <div class="callout warn">
+        <div class="k">잠긴 zip은 직접 풀어서 주세요</div>
+        Claude에게 잠긴 zip을 그대로 주면 열지 못합니다. 탐색기에서 zip을 더블클릭하고 비밀번호를 넣어 직접 푼 다음, zip을 풀면 미션 안내 파일(미션안내_N단계.txt)과 N단계_자료 폴더가 따로 나옵니다. 안내는 직접 읽고, 앞 단계 폴더는 그대로 둔 채 앱에 N단계_자료 폴더를 추가로 연결하세요. zip 안 파일 이름은 비밀번호 없이도 보이지만 내용이 안 열리는 게 정상입니다.
+      </div>
+
+      <h4>1단계 — 실제 신청자 수 확정하기</h4>
+      <p class="muted">저장할 결과물: <code>1단계_신청자_정리.xlsx</code> (인정 신청 목록 + 뺀 신청 목록과 사유)</p>
+      <ul class="checklist" data-solo-checklist="l8-stage1">
+        <li><label><input type="checkbox"><span>팀장 메모의 정제 기준을 하나씩 나눠서 적용했고, 기준마다 몇 건이 걸렸는지 확인했다</span></label></li>
+        <li><label><input type="checkbox"><span>뺀 신청마다 이유를 한 줄씩 남겼고, 오타를 바로잡은 건은 바로잡은 내용도 남겼다</span></label></li>
+        <li><label><input type="checkbox"><span>원본은 건드리지 않고 결과는 새 파일로 저장하게 했고, 작업 전에 계획을 먼저 말하게 했다</span></label></li>
+        <li><label><input type="checkbox"><span>인정한 신청자 수가 어떻게 나왔는지 계산 과정을 보여달라고 했다</span></label></li>
+        <li><label><input type="checkbox"><span>AI 답만 믿지 않고 원본 목록에서 몇 건을 직접 골라 판정이 맞는지 대조했다</span></label></li>
+      </ul>
+
+      <h4>2단계 — 채널별 성과를 같은 기준으로 비교하기</h4>
+      <p class="muted">입력: 1단계 폴더와 결과물 / 저장할 결과물: <code>2단계_채널성과.xlsx</code> (채널별 표 + 비교 메모)</p>
+      <ul class="checklist" data-solo-checklist="l8-stage2">
+        <li><label><input type="checkbox"><span>유입로그의 채널 이름을 먼저 훑어보고, 같은 채널을 한 줄로 묶었다</span></label></li>
+        <li><label><input type="checkbox"><span>표에 쓴 신청 수가 어느 기준의 숫자인지 확인하고 썼다</span></label></li>
+        <li><label><input type="checkbox"><span>채널끼리 비교가 공정한지 따져 보고, 걸리는 점을 표 아래에 메모로 남겼다</span></label></li>
+        <li><label><input type="checkbox"><span>원본은 건드리지 않고 결과는 새 파일로 저장했다</span></label></li>
+        <li><label><input type="checkbox"><span>AI 답만 믿지 않고 채널별 합계가 1단계 신청자 수와 맞아떨어지는지 직접 확인했다</span></label></li>
+      </ul>
+
+      <h4>3단계 — 고쳐서 보고하고, 메일 초안 만들기</h4>
+      <p class="muted">입력: 1·2단계 폴더와 결과물 / 최종 결과물: 수정된 신청자 정리표, 팀장 보고 1장, 안내 메일 초안</p>
+      <ul class="checklist" data-solo-checklist="l8-stage3">
+        <li><label><input type="checkbox"><span>팀장의 변경 사항을 앞 결과에 반영하고, 어떤 숫자가 바뀌었는지 확인했다</span></label></li>
+        <li><label><input type="checkbox"><span>메일 보낼 대상은 안내 파일에서 근거를 찾아 적용했고, 근거가 없는 사람은 넣지 않았다</span></label></li>
+        <li><label><input type="checkbox"><span>보고에서 자료로 확인되는 내용과 확인되지 않는 내용을 나눴다</span></label></li>
+        <li><label><input type="checkbox"><span>메일 초안은 받는 사람을 내 주소 1명분만 넣고, 보내기 전에 먼저 보여달라고 했다</span></label></li>
+        <li><label><input type="checkbox"><span>AI 답만 믿지 않고 수정 전후 숫자와 보고에 쓴 숫자를 다시 계산해 확인했다</span></label></li>
+      </ul>
+
+      <div class="callout warn">
+        <div class="k">안내 파일은 읽는 용도입니다</div>
+        <b>미션안내·팀장 메시지 같은 안내 파일은 읽고 이해하는 용도</b>입니다. 통째로 열어 "이대로 해줘"라고 하지 말고, 거기서 찾은 조건을 정리해 지시문을 직접 쓰세요. 한 번에 "다 정리해줘"라고 시키면 숫자가 거의 틀립니다.
+      </div>
+
+      <div class="callout warn">
+        <div class="k">제출 전</div>
+        위 체크리스트를 전부 확인한 뒤에만 공유폴더에 업로드하세요.
+      </div>
+
+      <h4>최종 제출물</h4>
+      <ul class="plain">
+        <li><code>1단계_신청자_정리.xlsx</code>, <code>2단계_채널성과.xlsx</code>, <code>3단계_신청자_정리_수정본.xlsx</code></li>
+        <li><code>팀장보고_1215.docx</code> — 팀장 보고 1장</li>
+        <li>안내 메일 초안 (Gmail 임시저장 또는 <code>안내메일_초안.docx</code>)</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>AI 에이전트 과정 · Agent1 · 8회차</footer>
+</div>
+
+<script>
+  document.querySelectorAll('.prompt').forEach(function(box){
+    var btn = box.querySelector('.copy');
+    var pre = box.querySelector('pre');
+    if(!btn || !pre) return;
+    btn.addEventListener('click', function(){
+      var text = pre.innerText;
+      var done = function(){ btn.textContent = '복사됨'; setTimeout(function(){ btn.textContent = '복사'; }, 1500); };
+      var fallback = function(){
+        var ok = false;
+        try{
+          var ta = document.createElement('textarea');
+          ta.value = text; ta.setAttribute('readonly', '');
+          ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;';
+          document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, text.length);
+          ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+        }catch(e){ ok = false; }
+        if(ok){ done(); return; }
+        var r = document.createRange(); r.selectNodeContents(pre);
+        var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+        btn.textContent = '선택됨 — Ctrl+C';
+        setTimeout(function(){ btn.textContent = '복사'; }, 2500);
+      };
+      try{
+        if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(done, fallback); }
+        else { fallback(); }
+      }catch(e){ fallback(); }
+    });
+  });
+
+  document.querySelectorAll('[data-solo-checklist]').forEach(function(list){
+    var key = 'checklist:' + list.getAttribute('data-solo-checklist');
+    var boxes = list.querySelectorAll('input[type="checkbox"]');
+    var load = function(){
+      try{
+        var saved = JSON.parse(localStorage.getItem(key) || '[]');
+        boxes.forEach(function(box, i){ box.checked = !!saved[i]; });
+      }catch(e){}
+    };
+    var save = function(){
+      try{
+        localStorage.setItem(key, JSON.stringify(Array.prototype.map.call(boxes, function(b){ return b.checked; })));
+      }catch(e){}
+    };
+    load();
+    boxes.forEach(function(box){ box.addEventListener('change', save); });
+  });
+</script>
+
+</body></html>
